@@ -1,0 +1,394 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transcript - SIMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #667eea !important;
+        }
+
+        .nav-btn-group .btn {
+            border-radius: 20px;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+        }
+
+        .main-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            background: white;
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            color: #495057;
+        }
+
+        /* --- STATUS BADGES (Mới thêm) --- */
+        .badge-pass {
+            background-color: #d1e7dd;
+            color: #0f5132;
+            border: 1px solid #badbcc;
+            padding: 0.5em 1em;
+        }
+
+        .badge-fail {
+            background-color: #f8d7da;
+            color: #842029;
+            border: 1px solid #f5c2c7;
+            padding: 0.5em 1em;
+        }
+
+        .badge-prog {
+            background-color: #fff3cd;
+            color: #664d03;
+            border: 1px solid #ffecb5;
+            padding: 0.5em 1em;
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background-color: white;
+                color: black;
+            }
+
+            .navbar, .btn, .no-print {
+                display: none !important;
+            }
+
+            .card {
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+
+            #transcript-header {
+                display: block !important;
+                margin-bottom: 30px;
+            }
+
+            #transcript-footer {
+                display: block !important;
+                margin-top: 50px;
+            }
+            /* Ẩn cột Actions khi in */
+            th:last-child, td:last-child {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="index.html"><i class="fas fa-graduation-cap me-2"></i>SIMS MANAGER</a>
+
+            <div class="nav-btn-group d-flex me-auto ms-4" id="navLinks">
+                <a href="index.html" class="btn btn-primary shadow-sm me-2"><i class="fas fa-home me-1"></i> Home</a>
+               
+            </div>
+
+            <div class="d-flex align-items-center">
+                <div class="me-3 text-end d-none d-md-block">
+                    <div class="fw-bold text-dark" id="userDisplay">Loading...</div>
+                    <div class="small text-muted" id="roleDisplay">User</div>
+                </div>
+                <button class="btn btn-outline-danger rounded-circle" onclick="logout()" title="Logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div id="transcript-header" style="display: none; text-align: center;">
+            <div style="border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px;">
+                <h2 style="margin: 0; text-transform: uppercase;">Official Academic Transcript</h2>
+                <p style="margin: 5px 0;">SIMS University Management System</p>
+            </div>
+            <div class="row text-start">
+                <div class="col-6">
+                    <p><strong>Student Name:</strong> <span id="printName">...</span></p>
+                    <p><strong>Student ID:</strong> <span id="printId">...</span></p>
+                </div>
+                <div class="col-6 text-end">
+                    <p><strong>Date Issued:</strong> <span id="printDate">...</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+            <div>
+                <h3 class="fw-bold text-dark mb-1" id="pageTitle"><i class="fas fa-clipboard-list text-primary me-2"></i>Class Enrollments</h3>
+                <p class="text-muted mb-0" id="pageSubtitle">Manage student grades</p>
+            </div>
+
+            <div>
+                <button class="btn btn-dark shadow-sm me-2" onclick="window.print()" id="btnPrint">
+                    <i class="fas fa-print me-1"></i> Print Transcript
+                </button>
+
+                <button class="btn btn-primary shadow-sm" onclick="openAssignModal()" id="btnAssign" style="display:none;">
+                    <i class="fas fa-user-plus me-1"></i> Assign Student
+                </button>
+            </div>
+        </div>
+
+        <div class="card main-card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr id="tableHeadRow">
+                                <th class="ps-4">ID</th>
+                                <th>Student</th>
+                                <th>Course</th>
+                                <th class="text-center">Grade</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+
+                        <tfoot id="studentFooter" style="display: none; background-color: #f8f9fa;">
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold">Total Credits Earned:</td>
+                                <td class="text-center fw-bold text-primary fs-5" id="totalCredits">0</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="transcript-footer" style="display: none;">
+            <div class="row mt-5">
+                <div class="col-6 text-center">
+                    <p><strong>Registrar's Signature</strong></p>
+                    <br><div style="border-top: 1px solid #000; width: 200px; margin: 0 auto;"></div>
+                </div>
+                <div class="col-6 text-center">
+                    <p><strong>Academic Dean</strong></p>
+                    <br><div style="border-top: 1px solid #000; width: 200px; margin: 0 auto;"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal fade" id="assignModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header bg-primary text-white"><h5 class="modal-title">Assign Student</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="mb-3"><label class="form-label">Select Student</label><select class="form-select" id="selectStudent"></select></div><div class="mb-3"><label class="form-label">Select Course</label><select class="form-select" id="selectCourse"></select></div></div><div class="modal-footer"><button class="btn btn-primary" onclick="saveEnrollment()">Assign</button></div></div></div></div>
+    <div class="modal fade" id="gradeModal" tabindex="-1"><div class="modal-dialog modal-sm"><div class="modal-content"><div class="modal-header bg-warning text-dark"><h5 class="modal-title">Update Grade</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="enrollmentId"><div class="mb-3"><label class="form-label">Score (0-10)</label><input type="number" class="form-control" id="gradeInput" min="0" max="10" step="0.1"></div></div><div class="modal-footer"><button class="btn btn-primary w-100" onclick="saveGrade()">Update</button></div></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        const API_URL = '/api';
+        let currentUserRole = '';
+        let currentUsername = '';
+        // Để tính credit, ta cần danh sách courses để map ID -> Credits
+        let coursesMap = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            setupPrintInfo();
+        });
+
+        function checkAuth() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) { window.location.href = 'login.html'; return; }
+
+            currentUserRole = currentUser.role;
+            currentUsername = currentUser.username;
+            document.getElementById('userDisplay').innerText = currentUsername;
+            document.getElementById('roleDisplay').innerText = currentUserRole;
+
+            // --- ĐIỀU CHỈNH GIAO DIỆN THEO ROLE ---
+            if (currentUserRole === 'Admin') {
+                // Admin View
+                document.getElementById('pageTitle').innerHTML = '<i class="fas fa-tasks text-primary me-2"></i>Enrollment Management';
+                document.getElementById('pageSubtitle').innerText = 'Manage student assignments and grades';
+                document.getElementById('btnAssign').style.display = 'block';
+                document.getElementById('btnPrint').style.display = 'none';
+
+                // Load Dropdowns & Data
+                loadDropdowns();
+                loadEnrollments();
+            } else {
+                // Student View
+                document.getElementById('pageTitle').innerHTML = '<i class="fas fa-file-alt text-primary me-2"></i>My Academic Transcript';
+                document.getElementById('pageSubtitle').innerText = 'View your grades and academic progress';
+                document.getElementById('navCoursesBtn').style.display = 'none';
+
+                // Đổi Header Bảng cho Student (ẨN CỘT STUDENT NAME)
+                const thead = document.getElementById('tableHeadRow');
+                thead.innerHTML = `
+                            <th class="ps-4">Code</th>
+                            <th>Course Name</th>
+                            <th class="text-center">Credits</th>
+                            <th class="text-center">Grade</th>
+                            <th class="text-center">Status</th>
+                        `;
+
+                // Load Data (Load courses trước để map tín chỉ)
+                preloadCoursesAndLoadEnrollments();
+            }
+        }
+
+        function setupPrintInfo() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (currentUser) {
+                document.getElementById('printId').innerText = currentUser.username;
+                document.getElementById('printDate').innerText = new Date().toLocaleDateString('en-GB');
+                // Fetch name if student
+                fetch(`${API_URL}/Students/by-number/${currentUser.username}`)
+                    .then(r => r.json()).then(d => document.getElementById('printName').innerText = d.fullName)
+                    .catch(() => document.getElementById('printName').innerText = currentUser.username);
+            }
+        }
+
+        function logout() { localStorage.removeItem('currentUser'); window.location.href = 'login.html'; }
+
+        // Helper: Load Courses trước để lấy số tín chỉ (Credits)
+        async function preloadCoursesAndLoadEnrollments() {
+            try {
+                const res = await fetch(`${API_URL}/Courses`);
+                const data = await res.json();
+                data.forEach(c => { coursesMap[c.id] = c; }); // Map ID -> Course Object
+                loadEnrollments();
+            } catch (e) { console.error(e); }
+        }
+
+        async function loadEnrollments() {
+            try {
+                const res = await fetch(`${API_URL}/Enrollments`);
+                let data = await res.json();
+
+                if (currentUserRole === 'Student') {
+                    data = data.filter(e => e.studentNumber.toLowerCase() === currentUsername.toLowerCase());
+                }
+                renderTable(data);
+            } catch (err) { console.error(err); }
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody'); tbody.innerHTML = '';
+
+            if (data.length === 0) {
+                // Số cột colspan khác nhau cho Admin/Student
+                const colCount = currentUserRole === 'Admin' ? 5 : 5;
+                tbody.innerHTML = `<tr><td colspan="${colCount}" class="text-center py-4 text-muted">No records found</td></tr>`;
+                return;
+            }
+
+            let totalCredits = 0;
+
+            data.forEach(e => {
+                const gradeVal = e.grade !== null ? e.grade : null;
+                let gradeDisplay = gradeVal !== null ? `<span class="fw-bold">${gradeVal}</span>` : `<span class="text-muted">-</span>`;
+
+                // Logic hiển thị cho Admin
+                if (currentUserRole === 'Admin') {
+                    let actions = `<button class="btn btn-warning btn-circle btn-sm me-1" onclick="openGradeModal(${e.id}, ${e.grade})" title="Grade"><i class="fas fa-star"></i></button><button class="btn btn-danger btn-circle btn-sm" onclick="deleteEnrollment(${e.id})" title="Unenroll"><i class="fas fa-trash"></i></button>`;
+
+                    let row = `<tr>
+                                <td class="ps-4 text-muted">#${e.id}</td>
+                                <td><div class="fw-bold">${e.studentName}</div><div class="small text-muted">${e.studentNumber}</div></td>
+                                <td><div class="fw-bold text-dark">${e.courseName}</div><div class="small text-muted">${e.courseCode}</div></td>
+                                <td class="text-center">${gradeVal !== null ? `<span class="badge bg-success">${gradeVal}</span>` : `<span class="badge bg-secondary">N/A</span>`}</td>
+                                <td class="text-center no-print">${actions}</td>
+                            </tr>`;
+                    tbody.innerHTML += row;
+                }
+                // Logic hiển thị cho Student (Transcript View)
+                else {
+                    // Lấy thông tin tín chỉ từ map
+                    const courseInfo = coursesMap[e.courseId] || { credits: 0, courseCode: e.courseCode };
+
+                    // Tính trạng thái
+                    let statusBadge = '';
+                    if (gradeVal === null) {
+                        statusBadge = '<span class="badge badge-prog rounded-pill"><i class="fas fa-spinner fa-spin me-1"></i>In Progress</span>';
+                    } else if (gradeVal >= 5.0) {
+                        statusBadge = '<span class="badge badge-pass rounded-pill"><i class="fas fa-check me-1"></i>Passed</span>';
+                        totalCredits += courseInfo.credits; // Chỉ cộng tín chỉ nếu qua môn
+                    } else {
+                        statusBadge = '<span class="badge badge-fail rounded-pill"><i class="fas fa-times me-1"></i>Failed</span>';
+                    }
+
+                    let row = `<tr>
+                                <td class="ps-4 font-monospace">${e.courseCode}</td>
+                                <td class="fw-bold text-primary">${e.courseName}</td>
+                                <td class="text-center">${courseInfo.credits}</td>
+                                <td class="text-center fs-6">${gradeDisplay}</td>
+                                <td class="text-center">${statusBadge}</td>
+                            </tr>`;
+                    tbody.innerHTML += row;
+                }
+            });
+
+            // Show Total Credits for Student
+            if (currentUserRole === 'Student') {
+                document.getElementById('studentFooter').style.display = 'table-footer-group';
+                document.getElementById('totalCredits').innerText = totalCredits;
+            }
+        }
+
+        // --- ADMIN FUNCTIONS ---
+        const assignModal = new bootstrap.Modal(document.getElementById('assignModal'));
+        const gradeModal = new bootstrap.Modal(document.getElementById('gradeModal'));
+
+        async function loadDropdowns() {
+            const resS = await fetch(`${API_URL}/Students`); const students = await resS.json();
+            let sHtml = '<option value="">-- Select Student --</option>'; students.forEach(s => sHtml += `<option value="${s.id}">${s.studentNumber} - ${s.fullName}</option>`); document.getElementById('selectStudent').innerHTML = sHtml;
+            const resC = await fetch(`${API_URL}/Courses`); const courses = await resC.json();
+            let cHtml = '<option value="">-- Select Course --</option>'; courses.forEach(c => cHtml += `<option value="${c.id}">${c.courseCode} - ${c.courseName}</option>`); document.getElementById('selectCourse').innerHTML = cHtml;
+        }
+        function openAssignModal() { assignModal.show(); }
+        async function saveEnrollment() {
+            const sid = document.getElementById('selectStudent').value; const cid = document.getElementById('selectCourse').value;
+            if (!sid || !cid) { Swal.fire('Error', 'Please select both', 'warning'); return; }
+            try {
+                const res = await fetch(`${API_URL}/Enrollments`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ studentId: parseInt(sid), courseId: parseInt(cid) }) });
+                if (res.ok) { assignModal.hide(); Swal.fire('Success', 'Assigned successfully', 'success'); loadEnrollments(); }
+                else { Swal.fire('Error', 'Failed/Duplicate', 'error'); }
+            } catch (e) { console.error(e); }
+        }
+        function openGradeModal(id, currentGrade) { document.getElementById('enrollmentId').value = id; document.getElementById('gradeInput').value = currentGrade || ''; gradeModal.show(); }
+        async function saveGrade() {
+            const id = document.getElementById('enrollmentId').value; const grade = document.getElementById('gradeInput').value;
+            if (grade === '') return;
+            await fetch(`${API_URL}/Enrollments/${id}/grade`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: grade });
+            gradeModal.hide(); Swal.fire('Success', 'Grade updated', 'success'); loadEnrollments();
+        }
+        function deleteEnrollment(id) {
+            Swal.fire({ title: 'Unenroll?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33' }).then(async (r) => {
+                if (r.isConfirmed) { await fetch(`${API_URL}/Enrollments/${id}`, { method: 'DELETE' }); loadEnrollments(); }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+﻿@page
+@model SIMS.Api.Pages.ProfileModel
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>My Profile</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); font-family: 'Segoe UI', sans-serif; display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%); box-shadow: 2px 0 15px rgba(0,0,0,0.15); position: fixed; left: 0; top: 0; height: 100vh; overflow-y: auto; z-index: 1000; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .sidebar.collapsed { width: 80px; }
+        .sidebar-header { padding: 20px 15px; border-bottom: 2px solid #87CEFF; display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-brand { font-weight: 900; color: white; font-size: 16px; white-space: nowrap; overflow: hidden; letter-spacing: 0.5px; }
+        .sidebar.collapsed .sidebar-brand { display: none; }
+        .sidebar-menu { list-style: none; padding: 15px 0; margin: 0; }
+        .sidebar-item { margin: 5px 0; }
+        .sidebar-link { display: flex; align-items: center; padding: 12px 15px; color: rgba(255,255,255,0.75); text-decoration: none; border-left: 3px solid transparent; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; }
+        .sidebar-link:hover, .sidebar-link.active { background: rgba(135, 206, 255, 0.1); color: #87CEFF; border-left-color: #87CEFF; padding-left: 18px; }
+        .sidebar-icon { width: 25px; text-align: center; font-size: 16px; }
+        .sidebar-text { margin-left: 15px; white-space: nowrap; overflow: hidden; font-weight: 500; }
+        .sidebar.collapsed .sidebar-text { display: none; }
+        .sidebar-submenu { display: none; list-style: none; padding-left: 0; margin: 0; background: rgba(0,0,0,0.1); }
+        .sidebar-submenu.show { display: block; }
+        .sidebar-submenu .sidebar-link { padding-left: 45px; font-size: 0.9rem; }
+        .sidebar-toggle { background: none; border: none; color: #87CEFF; cursor: pointer; font-size: 18px; transition: 0.3s; }
+        .sidebar-toggle:hover { transform: scale(1.1); }
+        .sidebar-logout { border-top: 1px solid rgba(135, 206, 255, 0.2); padding: 15px; margin-top: auto; }
+        main { margin-left: 260px; width: calc(100% - 260px); transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); padding: 30px 20px; }
+        main.expanded { margin-left: 80px; width: calc(100% - 80px); }
+        .page-header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 35px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 8px 25px rgba(30, 60, 114, 0.15); }
+        .page-header h3 { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; letter-spacing: 0.5px; }
+        .page-header p { font-size: 0.95rem; opacity: 0.9; margin-bottom: 0; }
+        .profile-header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 40px 30px; border-radius: 15px 15px 0 0; text-align: center; box-shadow: 0 6px 20px rgba(30, 60, 114, 0.15); }
+        .profile-body { background: white; padding: 40px; border-radius: 0 0 15px 15px; box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+        .avatar-img { width: 140px; height: 140px; border-radius: 50%; border: 5px solid rgba(255,255,255,0.3); margin-bottom: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        .profile-name { font-size: 1.8rem; font-weight: 800; margin-bottom: 5px; letter-spacing: 0.5px; }
+        .profile-number { font-size: 0.95rem; opacity: 0.9; }
+        .section-title { font-weight: 800; color: #1e3c72; border-bottom: 3px solid #87CEFF; padding-bottom: 12px; margin-bottom: 20px; font-size: 1.1rem; letter-spacing: 0.5px; text-transform: uppercase; }
+        .info-group { background: linear-gradient(135deg, #f9fbfc, #f3f7fb); padding: 15px; border-radius: 10px; margin-bottom: 15px; border-left: 4px solid #87CEFF; }
+        .info-label { font-weight: 700; color: #1e3c72; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; }
+        .info-value { font-size: 1.05rem; color: #333; font-weight: 600; }
+        .info-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 20px; }
+        .status-badge { background: linear-gradient(135deg, #20c997, #198754); color: white; padding: 8px 16px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; display: inline-block; box-shadow: 0 4px 10px rgba(32, 201, 151, 0.3); }
+        .alert-readonly { background: linear-gradient(135deg, #fff3cd, #ffe8a8); border: 2px solid #ffc107; color: #664d03; border-radius: 10px; padding: 20px; font-weight: 600; }
+        .alert-readonly i { color: #ff6b6b; font-weight: 800; }
+    </style>
+</head>
+<body>
+    @await Html.PartialAsync("_Sidebar")
+    
+    <main>
+    <div class="container-fluid px-4">
+        @if(Model.StudentInfo != null) {
+            <div class="profile-header">
+                <img src="https://ui-avatars.com/api/?name=@Model.StudentInfo.FullName&size=140&background=1e3c72&color=87CEFF" class="avatar-img">
+                <div class="profile-name"><i class="fas fa-user-circle me-2"></i>@Model.StudentInfo.FullName</div>
+                <div class="profile-number"><i class="fas fa-id-card me-1"></i>@Model.StudentInfo.StudentNumber</div>
+            </div>
+            <div class="profile-body">
+                <div class="section-title"><i class="fas fa-graduation-cap me-2"></i>Academic Information</div>
+                <div class="info-row">
+                    <div class="info-group">
+                        <div class="info-label"><i class="fas fa-barcode me-1"></i> Student ID</div>
+                        <div class="info-value">@Model.StudentInfo.StudentNumber</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label"><i class="fas fa-book me-1"></i> Class</div>
+                        <div class="info-value">@Model.StudentInfo.ClassName</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label"><i class="fas fa-flask me-1"></i> Major/Department</div>
+                        <div class="info-value">@Model.StudentInfo.Department</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label"><i class="fas fa-calendar-alt me-1"></i> Enrollment Date</div>
+                        <div class="info-value">@Model.StudentInfo.EnrollmentDate.ToString("dd/MM/yyyy")</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label"><i class="fas fa-user-tie me-1"></i> Advisor</div>
+                        <div class="info-value">@Model.StudentInfo.AdvisorName</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label"><i class="fas fa-signal me-1"></i> Status</div>
+                        <div class="info-value"><span class="status-badge"><i class="fas fa-check-circle me-1"></i>Active</span></div>
+                    </div>
+                </div>
+
+                <div class="section-title mt-4"><i class="fas fa-address-card me-2"></i>Personal Details</div>
+                <div class="info-row">
+                    <div class="info-group">
+                        <div class="info-label"><i class="fas fa-envelope me-1"></i> Email Address</div>
+                        <div class="info-value">@Model.StudentInfo.Email</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label"><i class="fas fa-phone me-1"></i> Phone Number</div>
+                        <div class="info-value">@Model.StudentInfo.PhoneNumber</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label"><i class="fas fa-birthday-cake me-1"></i> Date of Birth</div>
+                        <div class="info-value">@(Model.StudentInfo.DateOfBirth?.ToString("dd/MM/yyyy") ?? "N/A")</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label"><i class="fas fa-venus-mars me-1"></i> Gender</div>
+                        <div class="info-value">@Model.StudentInfo.Gender</div>
+                    </div>
+                </div>
+
+                <div class="info-group" style="grid-column: 1 / -1; margin-bottom: 0;">
+                    <div class="info-label"><i class="fas fa-map-marker-alt me-1"></i> Address</div>
+                    <div class="info-value">@Model.StudentInfo.Address</div>
+                </div>
+
+                <div class="alert-readonly text-center mt-4">
+                    <i class="fas fa-lock me-2"></i> This profile is <strong>read-only</strong>. Contact your Administrator to request any updates.
+                </div>
+            </div>
+        } else {
+            <div style="background: linear-gradient(135deg, #ff6b6b, #ff5252); color: white; padding: 40px; border-radius: 15px; text-align: center; box-shadow: 0 8px 25px rgba(255, 107, 107, 0.2);">
+                <i class="fas fa-exclamation-circle" style="font-size: 3rem; margin-bottom: 15px; display: block;"></i>
+                <h4 style="font-weight: 800; margin-bottom: 10px;">Profile Not Found</h4>
+                <p style="margin-bottom: 0; opacity: 0.9;">Unable to load your profile information. Please contact your Administrator for assistance.</p>
+            </div>
+        }
+    </div>
+    </main>
+
+    <script>
+        document.querySelectorAll('.sidebar-submenu-toggle').forEach(item => {
+            item.addEventListener('click', () => {
+                const submenu = item.nextElementSibling;
+                if(submenu && submenu.classList.contains('sidebar-submenu')) {
+                    submenu.classList.toggle('show');
+                    item.querySelector('.fa-chevron-down')?.classList.toggle('fa-rotate-180');
+                }
+            });
+        });
+
+        const sidebarToggle = document.querySelector('.sidebar-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        const main = document.querySelector('main');
+        
+        if(localStorage.getItem('sidebarCollapsed') === 'true') {
+            sidebar.classList.add('collapsed');
+            main.classList.add('expanded');
+        }
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            main.classList.toggle('expanded');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            const href = link.getAttribute('href');
+            if(href && currentPath.includes(href)) {
+                link.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

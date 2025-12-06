@@ -1,0 +1,244 @@
+﻿@page
+@model SIMS.Api.Pages.GradeManagementModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade Management - SIMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); font-family: 'Segoe UI', sans-serif; display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); box-shadow: 4px 0 20px rgba(30, 60, 114, 0.3); position: fixed; left: 0; top: 0; height: 100vh; overflow-y: auto; z-index: 1000; transition: width 0.3s; }
+        .sidebar.collapsed { width: 85px; }
+        .sidebar-header { padding: 20px 15px; border-bottom: 2px solid rgba(135, 206, 255, 0.3); display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-brand { font-weight: 900; color: white; font-size: 1.3rem; white-space: nowrap; overflow: hidden; letter-spacing: 1px; }
+        .sidebar.collapsed .sidebar-brand { display: none; }
+        .sidebar-menu { list-style: none; padding: 15px 0; margin: 0; }
+        .sidebar-item { margin: 5px 0; }
+        .sidebar-link { display: flex; align-items: center; padding: 11px 16px; color: rgba(255,255,255,0.75); text-decoration: none; border-left: 4px solid transparent; transition: all 0.3s; cursor: pointer; font-weight: 500; }
+        .sidebar-link:hover { color: white; background: rgba(135, 206, 255, 0.15); border-left-color: #87CEFF; }
+        .sidebar-link.active { color: white; background: linear-gradient(to right, rgba(135, 206, 255, 0.3), transparent); border-left-color: #87CEFF; font-weight: 700; }
+        .sidebar-icon { width: 25px; text-align: center; font-size: 1.1rem; }
+        .sidebar-text { margin-left: 12px; white-space: nowrap; overflow: hidden; }
+        .sidebar.collapsed .sidebar-text { display: none; }
+        .sidebar-submenu { display: none; list-style: none; padding-left: 0; margin: 0; background: rgba(135, 206, 255, 0.1); }
+        .sidebar-submenu.show { display: block; }
+        .sidebar-submenu .sidebar-link { padding-left: 50px; font-size: 0.9rem; }
+        .sidebar-toggle { background: none; border: none; color: white; cursor: pointer; font-size: 1.3rem; transition: 0.3s; }
+        .sidebar-toggle:hover { transform: rotate(180deg); }
+        main { margin-left: 260px; width: calc(100% - 260px); transition: 0.3s; }
+        main.expanded { margin-left: 85px; width: calc(100% - 85px); }
+        
+        .page-header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 2.5rem 2rem; margin-bottom: 2rem; position: relative; overflow: hidden; border-radius: 15px; box-shadow: 0 10px 40px rgba(30, 60, 114, 0.25); }
+        .page-header::before { content: ''; position: absolute; top: -50%; right: -10%; width: 300px; height: 300px; background: rgba(135, 206, 255, 0.1); border-radius: 50%; }
+        .page-header h1 { font-size: 2.2rem; font-weight: 900; margin: 0; position: relative; z-index: 1; letter-spacing: -0.5px; }
+        .page-header p { font-size: 0.95rem; opacity: 0.95; margin: 0.5rem 0 0 0; position: relative; z-index: 1; }
+        
+        .formula-box { background: white; padding: 0.8rem 1.2rem; border-radius: 10px; font-size: 0.9rem; font-weight: 600; color: #1e3c72; box-shadow: 0 4px 15px rgba(0,0,0,0.1); display: inline-block; }
+        .main-card { border: none; border-radius: 15px; box-shadow: 0 8px 25px rgba(0,0,0,0.08); background: white; overflow: hidden; }
+        
+        .inp-score { width: 80px; text-align: center; border: 2px solid #e9ecef; border-radius: 10px; padding: 8px 6px; font-weight: 700; color: #1e3c72; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); background: white; }
+        .inp-score:focus { border-color: #87CEFF; outline: none; box-shadow: 0 0 0 4px rgba(135, 206, 255, 0.15), inset 0 0 0 1px rgba(135, 206, 255, 0.1); background: #f8fbff; }
+        .inp-score::placeholder { color: #adb5bd; }
+        
+        .btn-save-row { padding: 0.6rem 1rem; font-size: 0.85rem; border-radius: 10px; font-weight: 700; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: none; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; box-shadow: 0 4px 15px rgba(30, 60, 114, 0.2); }
+        .btn-save-row:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(30, 60, 114, 0.3); }
+        
+        .table { font-size: 0.95rem; border-collapse: separate; border-spacing: 0; }
+        thead { background: linear-gradient(to right, #f0f4f8, #e6ebf5); }
+        thead th { font-weight: 800; color: #1e3c72; border: none; padding: 1.2rem; text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; }
+        tbody tr { border-bottom: 1px solid #e9ecef; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        tbody tr:hover { background-color: rgba(135, 206, 255, 0.08); box-shadow: inset 0 0 15px rgba(30, 60, 114, 0.08); }
+        tbody td { padding: 1.1rem 1.2rem; vertical-align: middle; }
+        
+        .student-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; box-shadow: 0 4px 12px rgba(30, 60, 114, 0.25); transition: all 0.3s; }
+        tbody tr:hover .student-avatar { transform: scale(1.1); box-shadow: 0 6px 16px rgba(30, 60, 114, 0.35); }
+        
+        .badge-grade { padding: 8px 12px; border-radius: 20px; font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; min-width: 45px; text-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .badge-na { background: linear-gradient(135deg, #6c757d, #5a6268); color: white; }
+        .badge-a { background: linear-gradient(135deg, #198754, #20c997); color: white; box-shadow: 0 4px 12px rgba(25, 135, 84, 0.25); }
+        .badge-b { background: linear-gradient(135deg, #0d9be8, #0dcaf0); color: white; box-shadow: 0 4px 12px rgba(13, 156, 232, 0.25); }
+        .badge-c { background: linear-gradient(135deg, #ffc107, #ffb100); color: white; box-shadow: 0 4px 12px rgba(255, 193, 7, 0.25); }
+        .badge-d { background: linear-gradient(135deg, #fd7e14, #ff9d42); color: white; box-shadow: 0 4px 12px rgba(253, 126, 20, 0.25); }
+        .badge-f { background: linear-gradient(135deg, #dc3545, #c82333); color: white; box-shadow: 0 4px 12px rgba(220, 53, 69, 0.25); }
+    </style>
+</head>
+<body>
+    @await Html.PartialAsync("_Sidebar")
+
+    <main>
+    <div class="container-fluid px-4" style="padding-top: 2rem;">
+        <div class="page-header">
+            <h1><i class="fas fa-chart-line me-2"></i>Grade Management</h1>
+            <p>Input and manage student grades efficiently</p>
+        </div>
+        
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <div class="formula-box">
+                <i class="fas fa-calculator me-2" style="color: #87CEFF;"></i>
+                <strong>Formula:</strong> Attend (10%) + Midterm (30%) + Final (60%)
+            </div>
+        </div>
+
+        <div class="card main-card p-4">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th style="text-align: left;">Student Info</th>
+                            <th style="text-align: center;">Course</th>
+                            <th style="text-align: center; width: 110px;">Attend<br><small>(10%)</small></th>
+                            <th style="text-align: center; width: 110px;">Midterm<br><small>(30%)</small></th>
+                            <th style="text-align: center; width: 110px;">Final<br><small>(60%)</small></th>
+                            <th style="text-align: center;">Total</th>
+                            <th style="text-align: center;">Grade</th>
+                            <th style="text-align: center;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.GradeList.Count == 0)
+                        {
+                            <tr><td colspan="8" style="text-align: center; padding: 3rem 1rem; color: #6c757d; font-size: 1rem;"><i class="fas fa-inbox me-2" style="font-size: 2rem; opacity: 0.3; display: block; margin-bottom: 0.5rem;"></i>No enrollments found to grade.</td></tr>
+                        }
+                        @foreach (var item in Model.GradeList)
+                        {
+                            <tr id="row-@item.Id">
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div class="student-avatar">@item.StudentName.Substring(0, 1).ToUpper()</div>
+                                        <div>
+                                            <div style="font-weight: 800; color: #1e3c72; font-size: 0.95rem;">@item.StudentName</div>
+                                            <div style="color: #6c757d; font-size: 0.85rem; font-weight: 500;">@item.StudentNumber</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span style="font-weight: 800; color: #1e3c72; font-size: 1rem;">@item.CourseCode</span>
+                                </td>
+                                
+                                <td style="text-align: center;">
+                                    <input type="number" id="att-@item.Id" class="inp-score" placeholder="0.0" value="@item.AttendanceScore" min="0" max="10" step="0.1">
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="number" id="mid-@item.Id" class="inp-score" placeholder="0.0" value="@item.MidtermScore" min="0" max="10" step="0.1">
+                                </td>
+                                <td style="text-align: center;">
+                                    <input type="number" id="fin-@item.Id" class="inp-score" placeholder="0.0" value="@item.FinalScore" min="0" max="10" step="0.1">
+                                </td>
+                                
+                                <td style="text-align: center;">
+                                    <span style="font-weight: 800; font-size: 1.05rem; color: #1e3c72;" id="total-@item.Id">
+                                        @(item.TotalScore.HasValue ? item.TotalScore.Value.ToString("0.00") : "-")
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="badge-grade badge-@(item.LetterGrade?.ToLower() ?? "na")" id="letter-@item.Id">@(item.LetterGrade ?? "N/A")</span>
+                                </td>
+                                
+                                <td style="text-align: center;">
+                                    <button class="btn btn-save-row" onclick="saveGrade(@item.Id)">
+                                        <i class="fas fa-save me-1"></i> Save
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function saveGrade(id) {
+            // 1. Lấy giá trị từ các ô input
+            const att = document.getElementById(`att-${id}`).value;
+            const mid = document.getElementById(`mid-${id}`).value;
+            const fin = document.getElementById(`fin-${id}`).value;
+
+            // Validate
+            if (att === '' || mid === '' || fin === '') {
+                Swal.fire('Warning', 'Please enter all 3 scores.', 'warning');
+                return;
+            }
+            if (att < 0 || att > 10 || mid < 0 || mid > 10 || fin < 0 || fin > 10) {
+                Swal.fire('Error', 'Scores must be between 0 and 10.', 'error');
+                return;
+            }
+
+            // 2. Gửi API
+            const payload = {
+                attendance: parseFloat(att),
+                midterm: parseFloat(mid),
+                final: parseFloat(fin)
+            };
+
+            try {
+                const res = await fetch(`/api/Enrollments/${id}/full-grade`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Saved!',
+                        text: 'Grades updated successfully.',
+                        timer: 1000,
+                        showConfirmButton: false
+                    }).then(() => {
+                        location.reload(); // Reload để cập nhật Total/Grade từ Server
+                    });
+                } else {
+                    Swal.fire('Error', 'Failed to save grades.', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                Swal.fire('Error', 'Network error occurred.', 'error');
+            }
+        }
+    </script>
+
+    <script>
+        document.querySelectorAll('.sidebar-submenu-toggle').forEach(item => {
+            item.addEventListener('click', () => {
+                const submenu = item.nextElementSibling;
+                if(submenu && submenu.classList.contains('sidebar-submenu')) {
+                    submenu.classList.toggle('show');
+                    item.querySelector('.fa-chevron-down')?.classList.toggle('fa-rotate-180');
+                }
+            });
+        });
+
+        const sidebarToggle = document.querySelector('.sidebar-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        const main = document.querySelector('main');
+        
+        if(localStorage.getItem('sidebarCollapsed') === 'true') {
+            sidebar.classList.add('collapsed');
+            main.classList.add('expanded');
+        }
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            main.classList.toggle('expanded');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            const href = link.getAttribute('href');
+            if(href && currentPath.includes(href)) {
+                link.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

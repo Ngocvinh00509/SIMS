@@ -1,0 +1,121 @@
+is_global = true
+build_property.TargetFramework = net7.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = true
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = SIMS.Api
+build_property.RootNamespace = SIMS.Api
+build_property.ProjectDir = C:\Users\DO NGOC VINH\Downloads\Web_SIMS\Web_SIMS\Web_SIMS\SIMS.Api\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.RazorLangVersion = 7.0
+build_property.SupportLocalizedComponentNames = 
+build_property.GenerateRazorMetadataSourceChecksumAttributes = 
+build_property.MSBuildProjectDirectory = C:\Users\DO NGOC VINH\Downloads\Web_SIMS\Web_SIMS\Web_SIMS\SIMS.Api
+build_property._RazorSourceGeneratorDebug = 
+build_property.EffectiveAnalysisLevelStyle = 7.0
+build_property.EnableCodeStyleSeverity = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/AttendanceManager.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQXR0ZW5kYW5jZU1hbmFnZXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Classes.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2xhc3Nlcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/ClassStudents.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ2xhc3NTdHVkZW50cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Courses.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ291cnNlcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Enrollments.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRW5yb2xsbWVudHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Error.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRXJyb3IuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Faculties.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRmFjdWx0aWVzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/ForgotPassword.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcRm9yZ290UGFzc3dvcmQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Grades.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcR3JhZGVzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTG9naW4uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/MyClasses.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTXlDbGFzc2VzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/MyGrades.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcTXlHcmFkZXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Privacy.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJpdmFjeS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Profile.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUHJvZmlsZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Register.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUmVnaXN0ZXIuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Rooms.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUm9vbXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Schedule.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2NoZWR1bGUuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/ScheduleManager.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2NoZWR1bGVNYW5hZ2VyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Shared/_Sidebar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9TaWRlYmFyLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Shared/_ValidationScriptsPartial.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Students.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU3R1ZGVudHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/_ViewImports.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdJbXBvcnRzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/_ViewStart.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcX1ZpZXdTdGFydC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/DO NGOC VINH/Downloads/Web_SIMS/Web_SIMS/Web_SIMS/SIMS.Api/Pages/Shared/_Layout.cshtml]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2hhcmVkXF9MYXlvdXQuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = b-xzt0vsj8ay

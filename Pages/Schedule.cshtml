@@ -1,0 +1,168 @@
+﻿@page
+@model SIMS.Api.Pages.ScheduleModel
+@{ Layout = null; }
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Schedule - SIMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); font-family: 'Segoe UI', sans-serif; display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%); box-shadow: 2px 0 15px rgba(0,0,0,0.15); position: fixed; left: 0; top: 0; height: 100vh; overflow-y: auto; z-index: 1000; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .sidebar.collapsed { width: 80px; }
+        .sidebar-header { padding: 25px 15px; border-bottom: 2px solid #87CEFF; display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-brand { font-weight: 800; color: #87CEFF; font-size: 18px; white-space: nowrap; overflow: hidden; letter-spacing: 0.5px; }
+        .sidebar.collapsed .sidebar-brand { display: none; }
+        .sidebar-menu { list-style: none; padding: 15px 0; margin: 0; }
+        .sidebar-item { margin: 5px 0; }
+        .sidebar-link { display: flex; align-items: center; padding: 12px 15px; color: #cfd9e3; text-decoration: none; border-left: 3px solid transparent; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; font-weight: 500; }
+        .sidebar-link:hover, .sidebar-link.active { background: rgba(135, 206, 255, 0.15); color: #87CEFF; border-left-color: #87CEFF; }
+        .sidebar-icon { width: 25px; text-align: center; }
+        .sidebar-text { margin-left: 15px; white-space: nowrap; overflow: hidden; }
+        .sidebar.collapsed .sidebar-text { display: none; }
+        .sidebar-submenu { display: none; list-style: none; padding-left: 0; margin: 0; background: rgba(0,0,0,0.2); }
+        .sidebar-submenu.show { display: block; }
+        .sidebar-submenu .sidebar-link { padding-left: 45px; font-size: 0.9rem; }
+        .sidebar-toggle { background: none; border: none; color: #87CEFF; cursor: pointer; font-size: 18px; transition: 0.3s; }
+        .sidebar-toggle:hover { transform: scale(1.1); }
+        .sidebar-logout { border-top: 1px solid rgba(135, 206, 255, 0.2); padding: 15px; margin-top: auto; }
+        main { margin-left: 260px; width: calc(100% - 260px); transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px 0; }
+        main.expanded { margin-left: 80px; width: calc(100% - 80px); }
+        .navbar { background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 1rem 0; }
+        .navbar-brand { font-weight: 800; letter-spacing: 1px; color: #87CEFF !important; }
+        
+        .page-header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 30px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 10px 40px rgba(30, 60, 114, 0.2); }
+        .page-header h3 { font-weight: 800; letter-spacing: 0.5px; margin-bottom: 0; }
+        
+        .schedule-card { background: white; border-radius: 15px; padding: 25px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); border-left: 5px solid #e0e0e0; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .schedule-card:hover { transform: translateY(-5px); box-shadow: 0 12px 30px rgba(0,0,0,0.12); }
+        .status-attended { border-left-color: #198754 !important; }
+        .status-absent { border-left-color: #ff6b6b !important; }
+        .status-notyet { border-left-color: #ffc107 !important; }
+        .time-box { background: linear-gradient(135deg, #f0f4f8 0%, #e6ebf5 100%); border-radius: 10px; padding: 12px; text-align: center; }
+        .time-text { font-weight: 800; color: #1e3c72; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+    @await Html.PartialAsync("_Sidebar")
+
+    <main>
+    <nav class="navbar navbar-expand-lg navbar-light mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="/Index">
+                <div style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+                    <div style="background: linear-gradient(135deg, #87CEFF 0%, #87CEFF 100%); border-radius: 8px; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(135, 206, 255, 0.3);">
+                        <i class="fas fa-graduation-cap" style="font-size: 18px; color: white;"></i>
+                    </div>
+                    <span style="color: #333; font-weight: 800; font-size: 1rem; letter-spacing: 1px;">SIMS</span>
+                </div>
+            </a>
+            <div class="d-flex ms-auto align-items-center">
+                <a href="/Index" class="btn btn-primary shadow-sm rounded-pill px-4"><i class="fas fa-home me-2"></i> Home</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4">
+        <div class="page-header">
+            <h3><i class="fas fa-calendar-alt me-2"></i>My Class Schedule</h3>
+        </div>
+        
+        @if (Model.MyClasses.Count == 0)
+        {
+            <div style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.1), rgba(0, 123, 255, 0.1)); border: 2px solid rgba(13, 110, 253, 0.2); border-radius: 10px; padding: 40px; text-align: center; color: #0c5de4;"><i class="fas fa-inbox me-2 fa-2x"></i><div style="margin-top: 10px; font-size: 1.05rem;">You have no classes scheduled.</div></div>
+        }
+        else
+        {
+            @foreach (var item in Model.MyClasses)
+            {
+                // Logic màu sắc
+                string statusClass = "status-notyet"; string badgeColor = "bg-secondary text-white"; string icon = "<i class='far fa-clock'></i>";
+                if (item.AttendanceStatus == "Attended") { statusClass = "status-attended"; badgeColor = "bg-success"; icon = "<i class='fas fa-check-circle'></i>"; }
+                else if (item.AttendanceStatus == "Absent") { statusClass = "status-absent"; badgeColor = "bg-danger"; icon = "<i class='fas fa-times-circle'></i>"; }
+
+                // Format Ngày
+                string dateStr = item.ClassDate.HasValue ? item.ClassDate.Value.ToString("dd/MM/yyyy") : "TBA";
+                
+                string timeRange = item.Schedule ?? "TBA";
+                if (item.Schedule == "1") timeRange = "07:00 - 09:30";
+                if (item.Schedule == "2") timeRange = "10:00 - 12:30";
+                if (item.Schedule == "3") timeRange = "13:00 - 15:30";
+                if (item.Schedule == "4") timeRange = "16:00 - 18:30";
+
+                <div class="schedule-card @statusClass">
+                    <div class="row align-items-center">
+                        <!-- CỘT THỜI GIAN CHI TIẾT -->
+                        <div class="col-md-3 text-center border-end pe-4">
+                            <div class="time-box">
+                                <div style="text-transform: uppercase; font-weight: 700; color: #87CEFF; font-size: 0.8rem; margin-bottom: 8px;"><i class="fas fa-calendar me-1"></i>Date</div>
+                                <div class="time-text mb-2">@dateStr</div>
+                                <div style="display: inline-block; background: white; border: 1.5px solid #87CEFF; color: #1e3c72; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;"><i class="far fa-clock me-1"></i> @timeRange</div>
+                            </div>
+                        </div>
+
+                        <!-- CỘT THÔNG TIN LỚP -->
+                        <div class="col-md-6 ps-4">
+                            <h4 style="font-weight: 800; margin-bottom: 10px; color: #1e3c72;">@item.CourseName</h4>
+                            <div style="margin-bottom: 12px;">
+                                <span style="background: linear-gradient(135deg, rgba(135, 206, 255, 0.15), rgba(94, 179, 230, 0.15)); color: #1e5a96; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; border: 1px solid rgba(135, 206, 255, 0.3); display: inline-block; margin-right: 12px;">@item.CourseCode</span>
+                                <span style="color: #666; font-size: 0.95rem;"><i class="fas fa-map-marker-alt me-1" style="color: #ff6b6b;"></i> Room: <strong>@(string.IsNullOrEmpty(item.Room)?"TBA":item.Room)</strong></span>
+                            </div>
+                            <div style="color: #888; font-size: 0.9rem;">
+                                <i class="fas fa-chalkboard-user me-1" style="color: #87CEFF;"></i> Lecturer: <strong>@item.Lecturer</strong>
+                            </div>
+                        </div>
+
+                        <!-- CỘT TRẠNG THÁI -->
+                        <div class="col-md-3 text-end">
+                            <div style="color: #999; font-size: 0.85rem; margin-bottom: 8px; text-transform: uppercase; font-weight: 600;">Attendance Status</div>
+                            <span style="display: inline-block; @(badgeColor == "bg-success" ? "background: linear-gradient(135deg, rgba(25, 135, 84, 0.15), rgba(32, 201, 151, 0.15)); color: #0f5132; border: 1px solid rgba(25, 135, 84, 0.3);" : (badgeColor == "bg-danger" ? "background: linear-gradient(135deg, rgba(255, 107, 107, 0.15), rgba(238, 90, 82, 0.15)); color: #842029; border: 1px solid rgba(255, 107, 107, 0.3);" : "background: linear-gradient(135deg, rgba(255, 193, 7, 0.15), rgba(255, 152, 0, 0.15)); color: #856404; border: 1px solid rgba(255, 193, 7, 0.3);")) padding: 8px 16px; border-radius: 20px; font-weight: 700; font-size: 0.9rem;">
+                                @Html.Raw(icon) @(item.AttendanceStatus ?? "Not Yet")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+    </main>
+
+    <script>
+        document.querySelectorAll('.sidebar-submenu-toggle').forEach(item => {
+            item.addEventListener('click', () => {
+                const submenu = item.nextElementSibling;
+                if(submenu && submenu.classList.contains('sidebar-submenu')) {
+                    submenu.classList.toggle('show');
+                    item.querySelector('.fa-chevron-down')?.classList.toggle('fa-rotate-180');
+                }
+            });
+        });
+
+        const sidebarToggle = document.querySelector('.sidebar-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        const main = document.querySelector('main');
+        
+        if(localStorage.getItem('sidebarCollapsed') === 'true') {
+            sidebar.classList.add('collapsed');
+            main.classList.add('expanded');
+        }
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            main.classList.toggle('expanded');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            const href = link.getAttribute('href');
+            if(href && currentPath.includes(href)) {
+                link.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

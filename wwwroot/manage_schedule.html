@@ -1,0 +1,158 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Schedule - SIMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #667eea !important;
+        }
+
+        .main-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            background: white;
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="index.html"><i class="fas fa-graduation-cap me-2"></i>SIMS MANAGER</a>
+            <div class="d-flex me-auto ms-4">
+                <a href="index.html" class="btn btn-primary shadow-sm me-2"><i class="fas fa-home me-1"></i> Home</a>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="me-3 text-end d-none d-md-block"><div class="fw-bold text-dark" id="userDisplay">...</div></div>
+                <button class="btn btn-outline-danger rounded-circle" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h3 class="fw-bold text-dark mb-4"><i class="far fa-calendar-alt text-primary me-2"></i>Schedule & Attendance</h3>
+
+        <div class="card main-card">
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Code</th>
+                            <th>Course Name</th>
+                            <th>Schedule</th>
+                            <th>Room</th>
+                            <th>Date</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="scheduleModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header bg-info text-white"><h5 class="modal-title">Edit Schedule</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="editCourseId"><div class="mb-3"><label>Time</label><input type="text" class="form-control" id="editTime"></div><div class="mb-3"><label>Room</label><input type="text" class="form-control" id="editRoom"></div><div class="mb-3"><label>Date</label><input type="text" class="form-control bg-white" id="editDate" readonly></div></div><div class="modal-footer"><button class="btn btn-primary" onclick="saveSchedule()">Save</button></div></div></div></div>
+
+    <div class="modal fade" id="classModal" tabindex="-1"><div class="modal-dialog modal-xl"><div class="modal-content"><div class="modal-header bg-success text-white"><h5 class="modal-title">Attendance & Grading</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><h4 id="modalCourseName" class="fw-bold mb-3">...</h4><table class="table table-bordered"><thead><tr><th>ID</th><th>Name</th><th>Attendance</th><th>Grade</th><th>Save</th></tr></thead><tbody id="studentListBody"></tbody></table></div></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+    <script>
+        const API_URL = '/api';
+        let datePicker;
+        let currentUserRole = '';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) { window.location.href = 'login.html'; return; }
+            currentUserRole = currentUser.role;
+            document.getElementById('userDisplay').innerText = currentUser.username;
+
+            datePicker = flatpickr("#editDate", { dateFormat: "Y-m-d" });
+            loadCourses();
+        });
+        function logout() { localStorage.removeItem('currentUser'); window.location.href = 'login.html'; }
+
+        async function loadCourses() {
+            const res = await fetch(`${API_URL}/Courses`);
+            const data = await res.json();
+            const tbody = document.getElementById('tableBody'); tbody.innerHTML = '';
+            data.forEach(c => {
+                let date = c.classDate ? c.classDate.split('T')[0] : '-';
+                let editBtn = currentUserRole === 'Admin' ? `<button class="btn btn-sm btn-outline-primary me-1" onclick="openEditSchedule(${c.id})">Edit Info</button>` : '';
+                tbody.innerHTML += `<tr><td class="fw-bold ps-4">${c.courseCode}</td><td>${c.courseName}</td><td>${c.schedule || '-'}</td><td>${c.room || '-'}</td><td>${date}</td><td class="text-center">${editBtn}<button class="btn btn-sm btn-success" onclick="openClassManager(${c.id}, '${c.courseName}')">Attendance</button></td></tr>`;
+            });
+        }
+
+        // Edit Schedule
+        async function openEditSchedule(id) {
+            const res = await fetch(`${API_URL}/Courses/${id}`); const c = await res.json();
+            document.getElementById('editCourseId').value = c.id;
+            document.getElementById('editTime').value = c.schedule || '';
+            document.getElementById('editRoom').value = c.room || '';
+            if (c.classDate) datePicker.setDate(c.classDate.split('T')[0]); else datePicker.clear();
+            new bootstrap.Modal(document.getElementById('scheduleModal')).show();
+        }
+        async function saveSchedule() {
+            const id = document.getElementById('editCourseId').value;
+            const res = await fetch(`${API_URL}/Courses/${id}`); const c = await res.json();
+            c.schedule = document.getElementById('editTime').value;
+            c.room = document.getElementById('editRoom').value;
+            c.classDate = document.getElementById('editDate').value || null;
+            await fetch(`${API_URL}/Courses/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) });
+            location.reload();
+        }
+
+        // Attendance
+        const classModal = new bootstrap.Modal(document.getElementById('classModal'));
+        async function openClassManager(id, name) {
+            document.getElementById('modalCourseName').innerText = name;
+            const res = await fetch(`${API_URL}/Enrollments`);
+            let enrolls = (await res.json()).filter(e => e.courseId === id);
+            const tbody = document.getElementById('studentListBody'); tbody.innerHTML = '';
+            if (enrolls.length === 0) tbody.innerHTML = '<tr><td colspan="5" class="text-center">No students</td></tr>';
+            else enrolls.forEach(e => {
+                let att = `<select class="form-select form-select-sm" id="att-${e.id}"><option value="Not Yet" ${e.attendanceStatus === 'Not Yet' ? 'selected' : ''}>Not Yet</option><option value="Attended" ${e.attendanceStatus === 'Attended' ? 'selected' : ''}>Attended</option><option value="Absent" ${e.attendanceStatus === 'Absent' ? 'selected' : ''}>Absent</option></select>`;
+                let grade = `<input type="number" class="form-control form-control-sm" id="grade-${e.id}" value="${e.grade !== null ? e.grade : ''}">`;
+                tbody.innerHTML += `<tr><td>${e.studentNumber}</td><td>${e.studentName}</td><td>${att}</td><td>${grade}</td><td class="text-center"><button class="btn btn-primary btn-sm" onclick="saveRow(${e.id})">Save</button></td></tr>`;
+            });
+            classModal.show();
+        }
+        async function saveRow(id) {
+            const st = document.getElementById(`att-${id}`).value;
+            const gr = document.getElementById(`grade-${id}`).value;
+            await fetch(`${API_URL}/Enrollments/${id}/attendance`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: st, date: null }) });
+            if (gr !== '') await fetch(`${API_URL}/Enrollments/${id}/grade`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: gr });
+            Swal.fire('Saved', '', 'success');
+        }
+    </script>
+</body>
+</html>

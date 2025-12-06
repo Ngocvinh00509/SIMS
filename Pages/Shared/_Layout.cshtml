@@ -1,0 +1,463 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SIMS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SIMS.Api.styles.css" asp-append-version="true" />
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: #eef2f5; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, #87CEFF 0%, #87CEFF 100%);
+            min-height: 100vh;
+            padding: 20px 0;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .sidebar.collapsed {
+            width: 80px;
+        }
+        
+        .sidebar-header {
+            padding: 20px;
+            color: white;
+            text-align: center;
+            border-bottom: 2px solid rgba(255,255,255,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .sidebar-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        
+        .sidebar-header.collapsed h3 {
+            display: none;
+        }
+        
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.3rem;
+            transition: transform 0.3s;
+        }
+        
+        .toggle-btn:hover {
+            transform: rotate(180deg);
+        }
+        
+        .nav-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+        
+        .nav-item {
+            margin: 5px 0;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            cursor: pointer;
+        }
+        
+        .nav-link:hover {
+            color: white;
+            background-color: rgba(255,255,255,0.1);
+            border-left-color: #ffd700;
+        }
+        
+        .nav-link.active {
+            color: white;
+            background-color: rgba(255,255,255,0.2);
+            border-left-color: #ffd700;
+            font-weight: 600;
+        }
+        
+        .nav-icon {
+            font-size: 1.3rem;
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        .nav-text {
+            margin-left: 15px;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+        
+        .sidebar.collapsed .nav-text {
+            display: none;
+        }
+        
+        .sidebar.collapsed .nav-link {
+            padding: 15px;
+            justify-content: center;
+        }
+        
+        .submenu {
+            display: none;
+            list-style: none;
+            padding: 0;
+            background-color: rgba(0,0,0,0.1);
+        }
+        
+        .submenu.show {
+            display: block;
+        }
+        
+        .submenu-item {
+            margin: 0;
+        }
+        
+        .submenu-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            padding-left: 60px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+            font-size: 0.9rem;
+        }
+        
+        .submenu-link:hover {
+            color: white;
+            border-left-color: #ffd700;
+            background-color: rgba(255,255,255,0.05);
+        }
+        
+        .submenu-link.active {
+            color: white;
+            border-left-color: #ffd700;
+            font-weight: 600;
+        }
+        
+        .sidebar.collapsed .submenu-link {
+            padding-left: 20px;
+        }
+        
+        /* Main Content */
+        main {
+            flex: 1;
+            margin-left: 250px;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            background-color: #eef2f5;
+        }
+        
+        .sidebar.collapsed ~ main {
+            margin-left: 80px;
+        }
+        
+        /* Sidebar Divider */
+        .sidebar-divider {
+            border-top: 1px solid rgba(255,255,255,0.2);
+            margin: 20px 0;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: white;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #87CEFF !important;
+            font-size: 1.3rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-bars me-2"></i>SIMS</h3>
+            <button class="toggle-btn" onclick="toggleSidebar()"><i class="fas fa-chevron-left"></i></button>
+        </div>
+        
+        <ul class="nav-menu" id="navMenu">
+            <!-- Dashboard -->
+            <li class="nav-item">
+                <a asp-area="" asp-page="/Index" class="nav-link">
+                    <i class="nav-icon fas fa-chart-line"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </li>
+
+            <!-- Management Menu -->
+            <li class="nav-item" id="managementMenu" style="display: none;">
+                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="nav-icon fas fa-cog"></i>
+                    <span class="nav-text">Management</span>
+                    <i class="fas fa-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a asp-area="" asp-page="/Students" class="submenu-link"><i class="fas fa-user-graduate me-2"></i>Students</a></li>
+                    <li class="submenu-item"><a asp-area="" asp-page="/Faculties" class="submenu-link"><i class="fas fa-chalkboard-teacher me-2"></i>Faculties</a></li>
+                    <li class="submenu-item"><a asp-area="" asp-page="/Courses" class="submenu-link"><i class="fas fa-book me-2"></i>Courses</a></li>
+                    <li class="submenu-item"><a asp-area="" asp-page="/Classes" class="submenu-link"><i class="fas fa-chalkboard me-2"></i>Classes</a></li>
+                    <li class="submenu-item"><a asp-area="" asp-page="/Rooms" class="submenu-link"><i class="fas fa-door-open me-2"></i>Rooms</a></li>
+                </ul>
+            </li>
+
+            <!-- Operations Menu -->
+            <li class="nav-item" id="operationsMenu" style="display: none;">
+                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="nav-icon fas fa-tasks"></i>
+                    <span class="nav-text">Operations</span>
+                    <i class="fas fa-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a asp-area="" asp-page="/Enrollments" class="submenu-link"><i class="fas fa-user-plus me-2"></i>Enrollments</a></li>
+                    <li class="submenu-item"><a asp-area="" asp-page="/Grades" class="submenu-link"><i class="fas fa-marker me-2"></i>Grades</a></li>
+                    <li class="submenu-item"><a asp-area="" asp-page="/ScheduleManager" class="submenu-link"><i class="far fa-calendar-alt me-2"></i>Schedule</a></li>
+                    <li class="submenu-item"><a asp-area="" asp-page="/AttendanceManager" class="submenu-link"><i class="fas fa-user-check me-2"></i>Attendance</a></li>
+                </ul>
+            </li>
+
+            <!-- Import Data -->
+            <li class="nav-item" id="importMenu" style="display: none;">
+                <a asp-area="" asp-page="/Import" class="nav-link">
+                    <i class="nav-icon fas fa-upload"></i>
+                    <span class="nav-text">Import Data</span>
+                </a>
+            </li>
+
+            <!-- Students Academic Menu -->
+            <li class="nav-item" id="studentAcademicMenu" style="display: none;">
+                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="nav-icon fas fa-graduation-cap"></i>
+                    <span class="nav-text">Students</span>
+                    <i class="fas fa-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a asp-area="" asp-page="/Students" class="submenu-link"><i class="fas fa-list me-2"></i>List Students</a></li>
+                    <li class="submenu-item"><a asp-area="" asp-page="/Enrollments" class="submenu-link"><i class="fas fa-user-plus me-2"></i>Enrollments</a></li>
+                </ul>
+            </li>
+
+            <!-- Academic Menu -->
+            <li class="nav-item" id="academicMenu" style="display: none;">
+                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="nav-icon fas fa-book-open"></i>
+                    <span class="nav-text">Academic</span>
+                    <i class="fas fa-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a asp-area="" asp-page="/Courses" class="submenu-link"><i class="fas fa-book me-2"></i>Courses</a></li>
+                    <li class="submenu-item"><a asp-area="" asp-page="/Classes" class="submenu-link"><i class="fas fa-chalkboard me-2"></i>Classes</a></li>
+                </ul>
+            </li>
+
+            <!-- Tracking Menu -->
+            <li class="nav-item" id="trackingMenu" style="display: none;">
+                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="nav-icon fas fa-tasks"></i>
+                    <span class="nav-text">Tracking</span>
+                    <i class="fas fa-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a asp-area="" asp-page="/Grades" class="submenu-link"><i class="fas fa-marker me-2"></i>Grades</a></li>
+                    <li class="submenu-item"><a asp-area="" asp-page="/AttendanceManager" class="submenu-link"><i class="fas fa-user-check me-2"></i>Attendance</a></li>
+                    <li class="submenu-item"><a asp-area="" asp-page="/ScheduleManager" class="submenu-link"><i class="far fa-calendar-alt me-2"></i>Schedule</a></li>
+                </ul>
+            </li>
+
+            <!-- My Classes (Faculty & Student) -->
+            <li class="nav-item" id="myClassesMenu" style="display: none;">
+                <a asp-area="" asp-page="/MyClasses" class="nav-link">
+                    <i class="nav-icon fas fa-chalkboard-user"></i>
+                    <span class="nav-text">My Classes</span>
+                </a>
+            </li>
+
+            <!-- My Grades (Faculty & Student) -->
+            <li class="nav-item" id="myGradesMenu" style="display: none;">
+                <a asp-area="" asp-page="/MyGrades" class="nav-link">
+                    <i class="nav-icon fas fa-chart-bar"></i>
+                    <span class="nav-text">My Grades</span>
+                </a>
+            </li>
+
+            <!-- Schedule (Faculty & Student) -->
+            <li class="nav-item" id="scheduleMenu" style="display: none;">
+                <a asp-area="" asp-page="/Schedule" class="nav-link">
+                    <i class="nav-icon far fa-calendar-alt"></i>
+                    <span class="nav-text">Schedule</span>
+                </a>
+            </li>
+
+            <!-- Divider -->
+            <div class="sidebar-divider" id="navDivider" style="display: none;"></div>
+
+            <!-- Profile -->
+            <li class="nav-item">
+                <a asp-area="" asp-page="/Profile" class="nav-link">
+                    <i class="nav-icon fas fa-user-circle"></i>
+                    <span class="nav-text">Profile</span>
+                </a>
+            </li>
+
+            <!-- Logout -->
+            <li class="nav-item">
+                <a href="javascript:void(0)" class="nav-link" onclick="logout()" style="border-left-color: #dc3545 !important;">
+                    <i class="nav-icon fas fa-door-open"></i>
+                    <span class="nav-text">Logout</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Main Content Wrapper -->
+    <div style="flex: 1; margin-left: 250px; transition: all 0.3s ease; min-height: 100vh; width: calc(100% - 250px);">
+        <!-- Header with Navbar -->
+        <header>
+            <nav class="navbar navbar-expand-sm navbar-light">
+                <div class="container-fluid">
+                    <a class="navbar-brand" asp-area="" asp-page="/Index">
+                        <div style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+                            <div style="background: linear-gradient(135deg, #87CEFF 0%, #87CEFF 100%); border-radius: 8px; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(135, 206, 255, 0.3);">
+                                <i class="fas fa-graduation-cap" style="font-size: 18px; color: white;"></i>
+                            </div>
+                            <span style="color: #333; font-weight: 800; font-size: 1.2rem; letter-spacing: 1px;">SIMS</span>
+                        </div>
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                            aria-expanded="false" aria-label="Toggle navigation">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main role="main" class="pb-5" id="mainContent" style="margin-left: 0; padding: 0 2rem;">
+            @RenderBody()
+        </main>
+
+        <!-- Footer -->
+        <footer class="border-top footer text-muted" style="margin-left: -250px; padding-left: 270px; margin-right: 0;">
+            <div class="container">
+                &copy; 2025 - SIMS - Student Information Management System
+            </div>
+        </footer>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script>
+        // SIDEBAR FUNCTIONALITY
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const mainContent = sidebar.nextElementSibling;
+            
+            sidebar.classList.toggle('collapsed');
+            
+            if (sidebar.classList.contains('collapsed')) {
+                mainContent.style.marginLeft = '80px';
+                mainContent.style.width = 'calc(100% - 80px)';
+            } else {
+                mainContent.style.marginLeft = '250px';
+                mainContent.style.width = 'calc(100% - 250px)';
+            }
+            
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        }
+
+        function toggleSubmenu(element) {
+            const submenu = element.nextElementSibling;
+            submenu.classList.toggle('show');
+            
+            const chevron = element.querySelector('.fa-chevron-down');
+            if (chevron) {
+                chevron.style.transform = submenu.classList.contains('show') ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+        }
+
+        // Initialize Sidebar on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Restore sidebar state
+            if (localStorage.getItem('sidebarCollapsed') === 'true') {
+                const sidebar = document.getElementById('sidebar');
+                const mainContent = sidebar.nextElementSibling;
+                sidebar.classList.add('collapsed');
+                mainContent.style.marginLeft = '80px';
+                mainContent.style.width = 'calc(100% - 80px)';
+            }
+
+            // Set active nav link
+            const currentPath = window.location.pathname.toLowerCase();
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                if (link.getAttribute('asp-page')) {
+                    const href = link.getAttribute('asp-page').toLowerCase();
+                    if ((currentPath === '/' && href === '/index') || 
+                        (currentPath !== '/' && currentPath.includes(href))) {
+                        link.classList.add('active');
+                        
+                        const submenu = link.closest('.submenu');
+                        if (submenu) {
+                            submenu.classList.add('show');
+                            const parentLink = submenu.previousElementSibling;
+                            const chevron = parentLink.querySelector('.fa-chevron-down');
+                            if (chevron) {
+                                chevron.style.transform = 'rotate(180deg)';
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Show/Hide menu items based on user role (if available)
+            showMenuByRole();
+        });
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = '/Login?handler=Logout';
+            }
+        }
+
+        function showMenuByRole() {
+            // This function can be extended to show/hide menu items based on user role
+            // For now, all menus are visible and role checking is done on the backend
+        }
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

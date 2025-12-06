@@ -1,0 +1,248 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Schedule - SIMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #667eea !important;
+        }
+
+        .schedule-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            border-left: 6px solid #ddd; /* Mặc định màu xám */
+        }
+
+            .schedule-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            }
+
+        /* Màu sắc trạng thái */
+        .status-attended {
+            border-left-color: #198754 !important;
+        }
+
+        .status-absent {
+            border-left-color: #dc3545 !important;
+        }
+
+        .status-notyet {
+            border-left-color: #ffc107 !important;
+        }
+
+        .time-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            min-width: 100px;
+        }
+
+        .time-text {
+            font-weight: 800;
+            color: #444;
+            font-size: 1.1rem;
+        }
+
+        .date-text {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .badge-status {
+            font-size: 0.8rem;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="index.html"><i class="fas fa-graduation-cap me-2"></i>SIMS MANAGER</a>
+            <div class="d-flex me-auto ms-4">
+                <a href="index.html" class="btn btn-primary shadow-sm me-2"><i class="fas fa-home me-1"></i> Home</a>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="me-3 text-end fw-bold text-dark" id="userDisplay">Loading...</div>
+                <button class="btn btn-outline-danger rounded-circle" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h3 class="fw-bold mb-4 text-dark"><i class="far fa-calendar-check me-2 text-primary"></i>My Class Schedule & Attendance</h3>
+
+        <div id="scheduleList"></div>
+    </div>
+
+    <div class="modal fade" id="attendanceModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Update Attendance</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="attEnrollId">
+                    <div class="mb-3">
+                        <label>Date</label>
+                        <input type="date" class="form-control" id="attDate">
+                    </div>
+                    <div class="mb-3">
+                        <label>Status</label>
+                        <select class="form-select" id="attStatus">
+                            <option value="Not Yet">Not Yet</option>
+                            <option value="Attended">Attended (Có mặt)</option>
+                            <option value="Absent">Absent (Vắng)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary w-100" onclick="saveAttendance()">Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        const API_URL = '/api';
+        let currentUserRole = '';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) window.location.href = 'login.html';
+
+            currentUserRole = currentUser.role;
+            document.getElementById('userDisplay').innerText = currentUser.username;
+
+            loadSchedule(currentUser);
+        });
+
+        function logout() { localStorage.removeItem('currentUser'); window.location.href = 'login.html'; }
+
+        async function loadSchedule(user) {
+            try {
+                const res = await fetch(`${API_URL}/Enrollments`);
+                let data = await res.json();
+
+                if (user.role === 'Student') {
+                    data = data.filter(e => e.studentNumber.toLowerCase() === user.username.toLowerCase());
+                }
+
+                const container = document.getElementById('scheduleList');
+                container.innerHTML = '';
+
+                if (data.length === 0) {
+                    container.innerHTML = '<div class="alert alert-info">No schedule data found.</div>';
+                    return;
+                }
+
+                data.forEach(e => {
+                    // Determine Status Color & Text
+                    let statusClass = 'status-notyet';
+                    let badgeColor = 'bg-warning text-dark';
+                    let icon = '<i class="far fa-clock"></i>';
+
+                    if (e.attendanceStatus === 'Attended') {
+                        statusClass = 'status-attended';
+                        badgeColor = 'bg-success';
+                        icon = '<i class="fas fa-check-circle"></i>';
+                    } else if (e.attendanceStatus === 'Absent') {
+                        statusClass = 'status-absent';
+                        badgeColor = 'bg-danger';
+                        icon = '<i class="fas fa-times-circle"></i>';
+                    }
+
+                    let dateStr = e.classDate ? new Date(e.classDate).toLocaleDateString('en-GB') : 'Date: TBA';
+
+                    // Admin Button
+                    let adminBtn = '';
+                    if (currentUserRole === 'Admin') {
+                        adminBtn = `<button class="btn btn-sm btn-outline-dark ms-3" onclick="openAttendanceModal(${e.id}, '${e.attendanceStatus}', '${e.classDate}')"><i class="fas fa-edit"></i> Edit</button>`;
+                    }
+
+                    const html = `
+                                <div class="schedule-card ${statusClass}">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-2 text-center">
+                                            <div class="time-box">
+                                                <div class="time-text">${e.schedule || 'Time TBA'}</div>
+                                                <div class="date-text">${dateStr}</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 border-start ps-4">
+                                            <h5 class="fw-bold mb-1 text-dark">${e.courseName}</h5>
+                                            <div class="text-muted small mb-2">${e.courseCode} - <i class="fas fa-door-open text-primary"></i> Class: ${e.room || 'TBA'}</div>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            <span class="badge ${badgeColor} badge-status shadow-sm">
+                                                ${icon} ${e.attendanceStatus}
+                                            </span>
+                                            ${adminBtn}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                    container.innerHTML += html;
+                });
+
+            } catch (err) { console.error(err); }
+        }
+
+        // Admin Logic
+        const attModal = new bootstrap.Modal(document.getElementById('attendanceModal'));
+
+        function openAttendanceModal(id, status, date) {
+            document.getElementById('attEnrollId').value = id;
+            document.getElementById('attStatus').value = status;
+            if (date && date !== 'null') document.getElementById('attDate').value = date.split('T')[0];
+            else document.getElementById('attDate').value = '';
+            attModal.show();
+        }
+
+        async function saveAttendance() {
+            const id = document.getElementById('attEnrollId').value;
+            const status = document.getElementById('attStatus').value;
+            const date = document.getElementById('attDate').value;
+
+            const payload = { status: status, date: date ? date : null };
+
+            await fetch(`${API_URL}/Enrollments/${id}/attendance`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            attModal.hide();
+            Swal.fire('Saved', 'Attendance updated', 'success');
+            location.reload();
+        }
+    </script>
+</body>
+</html>

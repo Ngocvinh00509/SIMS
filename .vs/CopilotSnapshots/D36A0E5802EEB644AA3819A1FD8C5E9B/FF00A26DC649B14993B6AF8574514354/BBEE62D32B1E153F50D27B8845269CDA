@@ -1,0 +1,3 @@
+﻿Id,ClassCode,ClassName,CourseId,FacultyId,MaxStudents,CurrentStudents,Semester,Year,Notes,IsActive,DayOfWeek,TimeSlot,Room,ClassDate
+1,SE1801,Introduction to Programming,1,1,30,4,Fall,2025,,True,Monday,1,A101,12/02/2025 00:00:00
+2,MOB104,MOB104,2,2,30,2,Spring,2025,,True,Saturday,3,A102,12/05/2025 00:00:00

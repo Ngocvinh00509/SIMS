@@ -1,0 +1,1012 @@
+﻿using SIMS.Core.Entities;
+using SIMS.Core.Interfaces;
+using SIMS.Services.DTOs;
+using SIMS.Services.Interfaces;
+using SIMS.Services.Services;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace SIMS.Tests
+{
+    /// <summary>
+    /// Mock Enrollment Repository for testing
+    /// </summary>
+    public class EnrollmentTestRepository : IRepository<Enrollment>
+    {
+        private readonly List<Enrollment> _enrollments = new List<Enrollment>();
+        private int _nextId = 1;
+
+        public Task AddAsync(Enrollment entity)
+        {
+            if (entity.Id == 0)
+                entity.Id = _nextId++;
+
+            _enrollments.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<Enrollment>> GetAllAsync() => Task.FromResult((IEnumerable<Enrollment>)_enrollments);
+
+        public Task<Enrollment?> GetByIdAsync(int id) => Task.FromResult(_enrollments.FirstOrDefault(e => e.Id == id));
+
+        public void Remove(Enrollment entity) => _enrollments.Remove(entity);
+
+        public void Update(Enrollment entity) { }
+
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Mock Student Repository for testing
+    /// </summary>
+    public class EnrollmentStudentTestRepository : IStudentRepository
+    {
+        private readonly List<Student> _students = new List<Student>();
+        private int _nextId = 1;
+
+        public Task AddAsync(Student entity)
+        {
+            if (entity.Id == 0)
+                entity.Id = _nextId++;
+
+            _students.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<Student>> GetAllAsync() => Task.FromResult((IEnumerable<Student>)_students);
+
+        public Task<Student?> GetByIdAsync(int id) => Task.FromResult(_students.FirstOrDefault(s => s.Id == id));
+
+        public void Remove(Student entity) => _students.Remove(entity);
+
+        public void Update(Student entity) { }
+
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Mock Course Repository for testing
+    /// </summary>
+    public class EnrollmentCourseTestRepository : IRepository<Course>
+    {
+        private readonly List<Course> _courses = new List<Course>();
+        private int _nextId = 1;
+
+        public Task AddAsync(Course entity)
+        {
+            if (entity.Id == 0)
+                entity.Id = _nextId++;
+
+            _courses.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<Course>> GetAllAsync() => Task.FromResult((IEnumerable<Course>)_courses);
+
+        public Task<Course?> GetByIdAsync(int id) => Task.FromResult(_courses.FirstOrDefault(c => c.Id == id));
+
+        public void Remove(Course entity) => _courses.Remove(entity);
+
+        public void Update(Course entity) { }
+
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Mock Faculty Repository for testing
+    /// </summary>
+    public class EnrollmentFacultyTestRepository : IRepository<Faculty>
+    {
+        private readonly List<Faculty> _faculties = new List<Faculty>();
+        private int _nextId = 1;
+
+        public Task AddAsync(Faculty entity)
+        {
+            if (entity.Id == 0)
+                entity.Id = _nextId++;
+
+            _faculties.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<Faculty>> GetAllAsync() => Task.FromResult((IEnumerable<Faculty>)_faculties);
+
+        public Task<Faculty?> GetByIdAsync(int id) => Task.FromResult(_faculties.FirstOrDefault(f => f.Id == id));
+
+        public void Remove(Faculty entity) => _faculties.Remove(entity);
+
+        public void Update(Faculty entity) { }
+
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Mock Class Repository for testing
+    /// </summary>
+    public class EnrollmentClassTestRepository : IRepository<Class>
+    {
+        private readonly List<Class> _classes = new List<Class>();
+        private int _nextId = 1;
+
+        public Task AddAsync(Class entity)
+        {
+            if (entity.Id == 0)
+                entity.Id = _nextId++;
+
+            _classes.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<Class>> GetAllAsync() => Task.FromResult((IEnumerable<Class>)_classes);
+
+        public Task<Class?> GetByIdAsync(int id) => Task.FromResult(_classes.FirstOrDefault(c => c.Id == id));
+
+        public void Remove(Class entity) => _classes.Remove(entity);
+
+        public void Update(Class entity) { }
+
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Comprehensive Unit Tests for EnrollmentService class
+    /// </summary>
+    public class EnrollmentServiceTests
+    {
+        #region Setup Helper Methods
+
+        private IEnrollmentService CreateEnrollmentService(
+            EnrollmentTestRepository? enrollmentRepo = null,
+            EnrollmentStudentTestRepository? studentRepo = null,
+            EnrollmentCourseTestRepository? courseRepo = null,
+            EnrollmentFacultyTestRepository? facultyRepo = null,
+            EnrollmentClassTestRepository? classRepo = null)
+        {
+            enrollmentRepo ??= new EnrollmentTestRepository();
+            studentRepo ??= new EnrollmentStudentTestRepository();
+            courseRepo ??= new EnrollmentCourseTestRepository();
+            facultyRepo ??= new EnrollmentFacultyTestRepository();
+            classRepo ??= new EnrollmentClassTestRepository();
+
+            return new EnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+        }
+
+        private Enrollment CreateTestEnrollment(
+            int id = 1,
+            int studentId = 1,
+            int courseId = 1,
+            int? classId = 1,
+            string status = "Active",
+            double? grade = null,
+            string attendanceStatus = "Not Yet")
+        {
+            return new Enrollment
+            {
+                Id = id,
+                StudentId = studentId,
+                CourseId = courseId,
+                ClassId = classId,
+                Status = status,
+                Grade = grade,
+                AttendanceStatus = attendanceStatus,
+                Semester = "Spring",
+                Year = 2025,
+                EnrollmentDate = DateTime.Now,
+                TotalSessions = 10
+            };
+        }
+
+        private Student CreateTestStudent(int id = 1, string studentNumber = "SV001", string fullName = "Nguyễn Văn A")
+        {
+            return new Student
+            {
+                Id = id,
+                StudentNumber = studentNumber,
+                FullName = fullName,
+                Email = $"{studentNumber}@school.edu",
+                PhoneNumber = "0123456789",
+                Department = "Information Technology",
+                IsActive = true
+            };
+        }
+
+        private Course CreateTestCourse(int id = 1, string courseCode = "PRG101", string courseName = "Programming 1", string category = "Information Technology")
+        {
+            return new Course
+            {
+                Id = id,
+                CourseCode = courseCode,
+                CourseName = courseName,
+                Credits = 3,
+                Category = category,
+                IsActive = true
+            };
+        }
+
+        private Faculty CreateTestFaculty(int id = 1, string fullName = "Thầy Quang")
+        {
+            return new Faculty
+            {
+                Id = id,
+                StaffNumber = "LEC001",
+                FullName = fullName,
+                Email = $"{fullName}@school.edu",
+                IsActive = true
+            };
+        }
+
+        private Class CreateTestClass(int id = 1, int maxStudents = 30, int? facultyId = 1)
+        {
+            return new Class
+            {
+                Id = id,
+                ClassCode = "SE1801",
+                ClassName = "Introduction to Programming",
+                CourseId = 1,
+                FacultyId = facultyId,
+                MaxStudents = maxStudents,
+                CurrentStudents = 0,
+                Semester = "Spring",
+                Year = 2025,
+                IsActive = true
+            };
+        }
+
+        #endregion
+
+        #region GetAllAsync Tests
+
+        [Fact]
+        public async Task GetAllAsync_Should_Return_All_Enrollments()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(1, 1, 1));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(2, 2, 2));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(3, 1, 2));
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(3, result.Count());
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Return_Empty_List_When_No_Enrollments()
+        {
+            // Arrange
+            var service = CreateEnrollmentService();
+
+            // Act
+            var result = await service.GetAllAsync();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Empty(result);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Map_All_Enrollment_Properties()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var student = CreateTestStudent(1, "SV001", "Nguyễn Văn A");
+            var course = CreateTestCourse(1, "PRG101", "Programming 1");
+
+            await studentRepo.AddAsync(student);
+            await courseRepo.AddAsync(course);
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(1, 1, 1));
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+            var enrollmentDto = result.First();
+
+            // Assert
+            Assert.Equal(1, enrollmentDto.StudentId);
+            Assert.Equal("Nguyễn Văn A", enrollmentDto.StudentName);
+            Assert.Equal("SV001", enrollmentDto.StudentNumber);
+            Assert.Equal(1, enrollmentDto.CourseId);
+            Assert.Equal("PRG101", enrollmentDto.CourseCode);
+            Assert.Equal("Programming 1", enrollmentDto.CourseName);
+            Assert.Equal(3, enrollmentDto.Credits);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Include_StudentEmail()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var student = CreateTestStudent(1, "SV001");
+            await studentRepo.AddAsync(student);
+            await courseRepo.AddAsync(CreateTestCourse(1));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(1, 1, 1));
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+            var enrollmentDto = result.First();
+
+            // Assert
+            Assert.NotEmpty(enrollmentDto.StudentEmail);
+            Assert.Equal("SV001@school.edu", enrollmentDto.StudentEmail);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Map_Class_Information()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var cls = CreateTestClass(1, 30, 1);
+            await classRepo.AddAsync(cls);
+            await studentRepo.AddAsync(CreateTestStudent(1));
+            await courseRepo.AddAsync(CreateTestCourse(1));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(1, 1, 1, 1));
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+            var enrollmentDto = result.First();
+
+            // Assert
+            Assert.Equal(1, enrollmentDto.ClassId);
+            Assert.Equal("SE1801", enrollmentDto.ClassCode);
+        }
+
+        #endregion
+
+        #region EnrollStudentAsync Tests
+
+        [Fact]
+        public async Task EnrollStudentAsync_Should_Enroll_Student_Successfully()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var student = CreateTestStudent(1);
+            var course = CreateTestCourse(1);
+            var cls = CreateTestClass(1);
+
+            await studentRepo.AddAsync(student);
+            await courseRepo.AddAsync(course);
+            await classRepo.AddAsync(cls);
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act
+            var result = await service.EnrollStudentAsync(1, 1, 1);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.Id > 0);
+
+            var enrollments = await enrollmentRepo.GetAllAsync();
+            Assert.Single(enrollments);
+        }
+
+        [Fact]
+        public async Task EnrollStudentAsync_Should_Prevent_Duplicate_Enrollment()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var student = CreateTestStudent(1);
+            var course = CreateTestCourse(1);
+            var cls = CreateTestClass(1);
+
+            await studentRepo.AddAsync(student);
+            await courseRepo.AddAsync(course);
+            await classRepo.AddAsync(cls);
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act
+            await service.EnrollStudentAsync(1, 1, 1);
+
+            // Assert - Should throw exception on duplicate
+            await Assert.ThrowsAsync<Exception>(() => service.EnrollStudentAsync(1, 1, 1));
+        }
+
+        [Fact]
+        public async Task EnrollStudentAsync_Should_Throw_When_Class_Is_Full()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var student1 = CreateTestStudent(1, "SV001");
+            var student2 = CreateTestStudent(2, "SV002");
+            var course = CreateTestCourse(1);
+            var cls = CreateTestClass(1, maxStudents: 1); // Only 1 slot
+
+            await studentRepo.AddAsync(student1);
+            await studentRepo.AddAsync(student2);
+            await courseRepo.AddAsync(course);
+            await classRepo.AddAsync(cls);
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act
+            await service.EnrollStudentAsync(1, 1, 1); // First student
+
+            // Assert - Second student should fail
+            await Assert.ThrowsAsync<Exception>(() => service.EnrollStudentAsync(2, 1, 1));
+        }
+
+        [Fact]
+        public async Task EnrollStudentAsync_Should_Update_Class_CurrentStudents()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var student = CreateTestStudent(1);
+            var course = CreateTestCourse(1);
+            var cls = CreateTestClass(1, 30);
+
+            await studentRepo.AddAsync(student);
+            await courseRepo.AddAsync(course);
+            await classRepo.AddAsync(cls);
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act
+            await service.EnrollStudentAsync(1, 1, 1);
+
+            // Assert
+            var updatedClass = await classRepo.GetByIdAsync(1);
+            Assert.Equal(1, updatedClass.CurrentStudents);
+        }
+
+        [Fact]
+        public async Task EnrollStudentAsync_Should_Update_Student_Department()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var student = CreateTestStudent(1);
+            student.Department = null; // No department initially
+            var course = CreateTestCourse(1, category: "Information Technology");
+            var cls = CreateTestClass(1);
+
+            await studentRepo.AddAsync(student);
+            await courseRepo.AddAsync(course);
+            await classRepo.AddAsync(cls);
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act
+            await service.EnrollStudentAsync(1, 1, 1);
+
+            // Assert
+            var updatedStudent = await studentRepo.GetByIdAsync(1);
+            Assert.Equal("Information Technology", updatedStudent.Department);
+        }
+
+        [Fact]
+        public async Task EnrollStudentAsync_Should_Enroll_Without_Class()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var student = CreateTestStudent(1);
+            var course = CreateTestCourse(1);
+
+            await studentRepo.AddAsync(student);
+            await courseRepo.AddAsync(course);
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act - Enroll without class
+            var result = await service.EnrollStudentAsync(1, 1, null);
+
+            // Assert
+            Assert.NotNull(result);
+            var enrollments = await enrollmentRepo.GetAllAsync();
+            Assert.Single(enrollments);
+            Assert.Null(enrollments.First().ClassId);
+        }
+
+        #endregion
+
+        #region UnenrollStudentAsync Tests
+
+        [Fact]
+        public async Task UnenrollStudentAsync_Should_Remove_Enrollment()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var enrollment = CreateTestEnrollment(1, 1, 1, 1);
+            await enrollmentRepo.AddAsync(enrollment);
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act
+            await service.UnenrollStudentAsync(1);
+
+            // Assert
+            var remaining = await enrollmentRepo.GetAllAsync();
+            Assert.Empty(remaining);
+        }
+
+        [Fact]
+        public async Task UnenrollStudentAsync_Should_Update_Class_CurrentStudents()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var cls = CreateTestClass(1, 30);
+            cls.CurrentStudents = 3;
+
+            await classRepo.AddAsync(cls);
+
+            var enrollment = CreateTestEnrollment(1, 1, 1, 1);
+            await enrollmentRepo.AddAsync(enrollment);
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act
+            await service.UnenrollStudentAsync(1);
+
+            // Assert
+            var updatedClass = await classRepo.GetByIdAsync(1);
+            Assert.Equal(2, updatedClass.CurrentStudents);
+        }
+
+        [Fact]
+        public async Task UnenrollStudentAsync_Should_Handle_Non_Existent_Enrollment()
+        {
+            // Arrange
+            var service = CreateEnrollmentService();
+
+            // Act & Assert - Should not throw
+            await service.UnenrollStudentAsync(999);
+        }
+
+        #endregion
+
+        #region UpdateGradeAsync Tests
+
+        [Fact]
+        public async Task UpdateGradeAsync_Should_Update_Grade()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var enrollment = CreateTestEnrollment(1, 1, 1);
+            await enrollmentRepo.AddAsync(enrollment);
+
+            var service = CreateEnrollmentService(enrollmentRepo);
+
+            // Act
+            await service.UpdateGradeAsync(1, 8.5);
+
+            // Assert
+            var updated = await enrollmentRepo.GetByIdAsync(1);
+            Assert.Equal(8.5, updated.Grade);
+            Assert.Equal(8.5, updated.TotalScore);
+        }
+
+        [Fact]
+        public async Task UpdateGradeAsync_Should_Update_Attendance_Midterm_Final()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var enrollment = CreateTestEnrollment(1, 1, 1);
+            await enrollmentRepo.AddAsync(enrollment);
+
+            var service = CreateEnrollmentService(enrollmentRepo);
+
+            // Act
+            await service.UpdateGradeAsync(1, 9.0, 7.5, 8.0); // att, mid, final
+
+            // Assert
+            var updated = await enrollmentRepo.GetByIdAsync(1);
+            Assert.Equal(9.0, updated.AttendanceScore);
+            Assert.Equal(7.5, updated.MidtermScore);
+            Assert.Equal(8.0, updated.FinalScore);
+        }
+
+        [Fact]
+        public async Task UpdateGradeAsync_Should_Calculate_Total_Score_Correctly()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var enrollment = CreateTestEnrollment(1, 1, 1);
+            await enrollmentRepo.AddAsync(enrollment);
+
+            var service = CreateEnrollmentService(enrollmentRepo);
+
+            // Act - att: 10, mid: 8, final: 7
+            // total = (10 * 0.1) + (8 * 0.3) + (7 * 0.6) = 1 + 2.4 + 4.2 = 7.6
+            await service.UpdateGradeAsync(1, 10.0, 8.0, 7.0);
+
+            // Assert
+            var updated = await enrollmentRepo.GetByIdAsync(1);
+            Assert.Equal(7.6, updated.TotalScore);
+        }
+
+        [Fact]
+        public async Task UpdateGradeAsync_Should_Assign_Letter_Grade_A_Plus()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var enrollment = CreateTestEnrollment(1, 1, 1);
+            await enrollmentRepo.AddAsync(enrollment);
+
+            var service = CreateEnrollmentService(enrollmentRepo);
+
+            // Act - total >= 9.0
+            await service.UpdateGradeAsync(1, 10.0, 10.0, 9.0);
+
+            // Assert
+            var updated = await enrollmentRepo.GetByIdAsync(1);
+            Assert.Equal("A+", updated.LetterGrade);
+        }
+
+        [Fact]
+        public async Task UpdateGradeAsync_Should_Assign_Letter_Grade_F()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var enrollment = CreateTestEnrollment(1, 1, 1);
+            await enrollmentRepo.AddAsync(enrollment);
+
+            var service = CreateEnrollmentService(enrollmentRepo);
+
+            // Act - total < 4.0
+            await service.UpdateGradeAsync(1, 2.0, 2.0, 2.0);
+
+            // Assert
+            var updated = await enrollmentRepo.GetByIdAsync(1);
+            Assert.Equal("F", updated.LetterGrade);
+            Assert.Equal("Failed", updated.Status);
+        }
+
+        #endregion
+
+        #region UpdateAttendanceAsync Tests
+
+        [Fact]
+        public async Task UpdateAttendanceAsync_Should_Update_Attendance_Status()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var enrollment = CreateTestEnrollment(1, 1, 1, attendanceStatus: "Not Yet");
+            await enrollmentRepo.AddAsync(enrollment);
+
+            var service = CreateEnrollmentService(enrollmentRepo);
+
+            // Act
+            await service.UpdateAttendanceAsync(1, "Attended", DateTime.Now);
+
+            // Assert
+            var updated = await enrollmentRepo.GetByIdAsync(1);
+            Assert.Equal("Attended", updated.AttendanceStatus);
+        }
+
+        [Fact]
+        public async Task UpdateAttendanceAsync_Should_Record_Attendance_History()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var enrollment = CreateTestEnrollment(1, 1, 1);
+            await enrollmentRepo.AddAsync(enrollment);
+
+            var service = CreateEnrollmentService(enrollmentRepo);
+            var testDate = new DateTime(2025, 12, 01);
+
+            // Act
+            await service.UpdateAttendanceAsync(1, "Attended", testDate);
+
+            // Assert
+            var updated = await enrollmentRepo.GetByIdAsync(1);
+            Assert.Contains("2025-12-01:Attended", updated.AttendanceHistory);
+        }
+
+        [Fact]
+        public async Task UpdateAttendanceAsync_Should_Append_To_History()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var enrollment = CreateTestEnrollment(1, 1, 1);
+            await enrollmentRepo.AddAsync(enrollment);
+
+            var service = CreateEnrollmentService(enrollmentRepo);
+
+            // Act
+            await service.UpdateAttendanceAsync(1, "Attended", new DateTime(2025, 12, 01));
+            await service.UpdateAttendanceAsync(1, "Attended", new DateTime(2025, 12, 02));
+
+            // Assert
+            var updated = await enrollmentRepo.GetByIdAsync(1);
+            Assert.Contains("|", updated.AttendanceHistory); // Should have separator
+            Assert.Contains("2025-12-01:Attended", updated.AttendanceHistory);
+            Assert.Contains("2025-12-02:Attended", updated.AttendanceHistory);
+        }
+
+        #endregion
+
+        #region GetByStudentIdAsync Tests
+
+        [Fact]
+        public async Task GetByStudentIdAsync_Should_Return_Student_Enrollments()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var student = CreateTestStudent(1);
+            await studentRepo.AddAsync(student);
+            await courseRepo.AddAsync(CreateTestCourse(1));
+            await courseRepo.AddAsync(CreateTestCourse(2, "MOB101"));
+
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(1, 1, 1)); // Student 1, Course 1
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(2, 1, 2)); // Student 1, Course 2
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(3, 2, 1)); // Student 2, Course 1
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act
+            var result = await service.GetByStudentIdAsync(1);
+
+            // Assert
+            Assert.Equal(2, result.Count());
+            Assert.All(result, e => Assert.Equal(1, e.StudentId));
+        }
+
+        [Fact]
+        public async Task GetByStudentIdAsync_Should_Return_Empty_When_No_Enrollments()
+        {
+            // Arrange
+            var service = CreateEnrollmentService();
+
+            // Act
+            var result = await service.GetByStudentIdAsync(999);
+
+            // Assert
+            Assert.Empty(result);
+        }
+
+        #endregion
+
+        #region Integration Tests
+
+        [Fact]
+        public async Task Full_Workflow_Enroll_Update_Grades_Unenroll()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var student = CreateTestStudent(1);
+            var course = CreateTestCourse(1);
+            var cls = CreateTestClass(1);
+
+            await studentRepo.AddAsync(student);
+            await courseRepo.AddAsync(course);
+            await classRepo.AddAsync(cls);
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act - Enroll
+            var enrollmentResult = await service.EnrollStudentAsync(1, 1, 1);
+            Assert.True(enrollmentResult.Id > 0);
+
+            // Act - Update grades
+            await service.UpdateGradeAsync(enrollmentResult.Id, 9.0, 8.0, 7.5);
+
+            // Assert - Check grades
+            var enrollments = await enrollmentRepo.GetAllAsync();
+            var updated = enrollments.First();
+            Assert.Equal(9.0, updated.AttendanceScore);
+            Assert.Equal(8.0, updated.MidtermScore);
+
+            // Act - Unenroll
+            await service.UnenrollStudentAsync(enrollmentResult.Id);
+
+            // Assert - Check removal
+            var remaining = await enrollmentRepo.GetAllAsync();
+            Assert.Empty(remaining);
+        }
+
+        [Fact]
+        public async Task Full_Workflow_Multiple_Enrollments_With_Class_Capacity()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var course = CreateTestCourse(1);
+            var cls = CreateTestClass(1, maxStudents: 2);
+
+            await courseRepo.AddAsync(course);
+            await classRepo.AddAsync(cls);
+
+            for (int i = 1; i <= 3; i++)
+            {
+                await studentRepo.AddAsync(CreateTestStudent(i, $"SV00{i}"));
+            }
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act & Assert - First two should succeed
+            var result1 = await service.EnrollStudentAsync(1, 1, 1);
+            var result2 = await service.EnrollStudentAsync(2, 1, 1);
+            Assert.NotNull(result1);
+            Assert.NotNull(result2);
+
+            // Assert - Third should fail (class full)
+            await Assert.ThrowsAsync<Exception>(() => service.EnrollStudentAsync(3, 1, 1));
+
+            // Assert - Class should show 2 students
+            var updatedClass = await classRepo.GetByIdAsync(1);
+            Assert.Equal(2, updatedClass.CurrentStudents);
+        }
+
+        #endregion
+
+        #region Edge Case Tests
+
+        [Fact]
+        public async Task UpdateGradeAsync_With_Zero_Scores()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var enrollment = CreateTestEnrollment(1, 1, 1);
+            await enrollmentRepo.AddAsync(enrollment);
+
+            var service = CreateEnrollmentService(enrollmentRepo);
+
+            // Act
+            await service.UpdateGradeAsync(1, 0.0, 0.0, 0.0);
+
+            // Assert
+            var updated = await enrollmentRepo.GetByIdAsync(1);
+            Assert.Equal(0.0, updated.TotalScore);
+            Assert.Equal("F", updated.LetterGrade);
+        }
+
+        [Fact]
+        public async Task UpdateGradeAsync_With_Perfect_Scores()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var enrollment = CreateTestEnrollment(1, 1, 1);
+            await enrollmentRepo.AddAsync(enrollment);
+
+            var service = CreateEnrollmentService(enrollmentRepo);
+
+            // Act
+            await service.UpdateGradeAsync(1, 10.0, 10.0, 10.0);
+
+            // Assert
+            var updated = await enrollmentRepo.GetByIdAsync(1);
+            Assert.Equal(10.0, updated.TotalScore);
+            Assert.Equal("A+", updated.LetterGrade);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Return_TBA_For_Missing_Data()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(1, 999, 999)); // Non-existent IDs
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+            var enrollmentDto = result.First();
+
+            // Assert
+            Assert.Equal("Unknown", enrollmentDto.StudentName);
+            Assert.Equal("N/A", enrollmentDto.StudentNumber);
+            Assert.Equal("Unknown", enrollmentDto.CourseName);
+            Assert.Equal("N/A", enrollmentDto.CourseCode);
+            Assert.Equal("TBA", enrollmentDto.Lecturer);
+            Assert.Equal("No Class", enrollmentDto.ClassCode);
+        }
+
+        [Fact]
+        public async Task EnrollStudentAsync_Should_Handle_Class_Without_Faculty()
+        {
+            // Arrange
+            var enrollmentRepo = new EnrollmentTestRepository();
+            var studentRepo = new EnrollmentStudentTestRepository();
+            var courseRepo = new EnrollmentCourseTestRepository();
+            var facultyRepo = new EnrollmentFacultyTestRepository();
+            var classRepo = new EnrollmentClassTestRepository();
+
+            var student = CreateTestStudent(1);
+            var course = CreateTestCourse(1);
+            var cls = CreateTestClass(1, facultyId: null); // No faculty
+
+            await studentRepo.AddAsync(student);
+            await courseRepo.AddAsync(course);
+            await classRepo.AddAsync(cls);
+
+            var service = CreateEnrollmentService(enrollmentRepo, studentRepo, courseRepo, facultyRepo, classRepo);
+
+            // Act & Assert - Should not throw
+            var result = await service.EnrollStudentAsync(1, 1, 1);
+            Assert.NotNull(result);
+        }
+
+        #endregion
+    }
+}

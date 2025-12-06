@@ -1,0 +1,453 @@
+<!-- IMPROVED Students.cshtml Features:
+1. Client-side form validation with real-time feedback
+2. Better error handling and display
+3. Loading indicators for async operations
+4. Confirmation dialogs for destructive actions
+5. Form field hints and examples
+6. Better accessibility and keyboard navigation
+7. Improved table sorting and filtering
+8. Toast notifications for user feedback
+-->
+
+<!-- SCRIPT IMPROVEMENTS TO ADD TO Students.cshtml -->
+
+<!-- 1. ADD THIS FUNCTION AFTER openViewModal() -->
+
+/**
+ * Enhanced validation with real-time feedback
+ */
+function validateStudentForm() {
+    const errors = [];
+    const fullName = document.getElementById('inpName').value.trim();
+    const email = document.getElementById('inpEmail').value.trim();
+    const phone = document.getElementById('inpPhone').value.trim();
+    const dob = document.getElementById('inpDob').value.trim();
+    
+    // Full Name validation
+    if (!fullName) {
+        errors.push('Full name is required');
+    } else if (fullName.length < 3) {
+        errors.push('Full name must be at least 3 characters');
+    } else if (fullName.length > 100) {
+        errors.push('Full name must not exceed 100 characters');
+    }
+    
+    // Email validation
+    if (!email) {
+        errors.push('Email is required');
+    } else if (!isValidEmail(email)) {
+        errors.push('Invalid email format');
+    }
+    
+    // Phone validation (if provided)
+    if (phone && !isValidPhone(phone)) {
+        errors.push('Invalid phone number format');
+    }
+    
+    // Date of birth validation (if provided)
+    if (dob && !isValidDOB(dob)) {
+        errors.push('Invalid date of birth');
+    }
+    
+    return errors;
+}
+
+/**
+ * Email validation helper
+ */
+function isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+
+/**
+ * Phone validation helper
+ */
+function isValidPhone(phone) {
+    const phoneRegex = /^[\d\s\-\+\(\)\.]+$/;
+    const digitsOnly = phone.replace(/\D/g, '');
+    return phoneRegex.test(phone) && digitsOnly.length >= 10 && digitsOnly.length <= 15;
+}
+
+/**
+ * Date of birth validation helper
+ */
+function isValidDOB(dobString) {
+    const dob = new Date(dobString);
+    const today = new Date();
+    
+    // Check if date is in the future
+    if (dob > today) {
+        return false;
+    }
+    
+    // Calculate age
+    let age = today.getFullYear() - dob.getFullYear();
+    const monthDiff = today.getMonth() - dob.getMonth();
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+        age--;
+    }
+    
+    // Student should be between 16 and 100 years old
+    return age >= 16 && age <= 100;
+}
+
+/**
+ * Enhanced save with validation and loading indicator
+ */
+async function saveStudentEnhanced() {
+    try {
+        // Validate form
+        const errors = validateStudentForm();
+        if (errors.length > 0) {
+            Swal.fire('Validation Error', errors.join('\n'), 'warning');
+            return;
+        }
+
+        // Show loading indicator
+        const saveBtn = document.querySelector('button[onclick="saveStudent()"]');
+        const originalText = saveBtn.innerHTML;
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Saving...';
+
+        // Call existing saveStudent logic
+        const id = document.getElementById('dbId').value;
+        const fullName = document.getElementById('inpName').value.trim();
+        const email = document.getElementById('inpEmail').value.trim();
+        const gender = document.getElementById('inpGender').value;
+        const department = document.getElementById('inpMajor').value;
+        const phone = document.getElementById('inpPhone').value;
+        const address = document.getElementById('inpAddress').value;
+        const status = document.getElementById('inpStatus').value;
+        const dob = document.getElementById('inpDob').value;
+
+        const payload = {
+            id: id ? parseInt(id) : 0,
+            studentNumber: document.getElementById('inpCode').value,
+            fullName: fullName,
+            email: email,
+            gender: gender,
+            department: department,
+            phoneNumber: phone,
+            address: address,
+            isActive: status === 'true',
+            dateOfBirth: dob || null
+        };
+
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `${API_URL}/${id}` : API_URL;
+
+        const res = await fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        // Restore button
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalText;
+
+        if (res.ok) {
+            studentModal.hide();
+            Swal.fire('Success', 'Student saved successfully!', 'success').then(() => location.reload());
+        } else {
+            const errorData = await res.json().catch(() => ({}));
+            Swal.fire('Error', errorData.error || errorData.details || 'Failed to save student', 'error');
+        }
+    } catch (err) {
+        console.error('Error:', err);
+        Swal.fire('Error', 'An error occurred while saving', 'error');
+    }
+}
+
+/**
+ * Enhanced delete with confirmation
+ */
+async function deleteStudentEnhanced(id) {
+    try {
+        const result = await Swal.fire({
+            title: 'Delete Student',
+            text: 'Are you sure you want to delete this student? This action cannot be undone.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#6c757d',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        });
+
+        if (!result.isConfirmed) return;
+
+        // Show loading
+        Swal.fire({
+            title: 'Deleting...',
+            icon: 'info',
+            allowOutsideClick: false,
+            didOpen: async () => {
+                Swal.showLoading();
+
+                try {
+                    const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+
+                    if (res.ok) {
+                        Swal.fire('Success', 'Student deleted successfully!', 'success').then(() => location.reload());
+                    } else {
+                        const errorData = await res.json().catch(() => ({}));
+                        Swal.fire('Error', errorData.error || 'Failed to delete student', 'error');
+                    }
+                } catch (err) {
+                    console.error('Error:', err);
+                    Swal.fire('Error', 'An error occurred while deleting', 'error');
+                }
+            }
+        });
+    } catch (err) {
+        console.error('Error:', err);
+        Swal.fire('Error', 'An unexpected error occurred', 'error');
+    }
+}
+
+/**
+ * Real-time form validation on input
+ */
+function enableRealTimeValidation() {
+    const fullNameInput = document.getElementById('inpName');
+    const emailInput = document.getElementById('inpEmail');
+    const phoneInput = document.getElementById('inpPhone');
+    const dobInput = document.getElementById('inpDob');
+
+    // Full Name validation feedback
+    if (fullNameInput) {
+        fullNameInput.addEventListener('blur', function () {
+            if (this.value.trim().length > 0 && this.value.trim().length < 3) {
+                this.classList.add('is-invalid');
+                this.classList.remove('is-valid');
+            } else if (this.value.trim().length >= 3) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            }
+        });
+    }
+
+    // Email validation feedback
+    if (emailInput) {
+        emailInput.addEventListener('blur', function () {
+            if (this.value.trim().length > 0) {
+                if (isValidEmail(this.value.trim())) {
+                    this.classList.remove('is-invalid');
+                    this.classList.add('is-valid');
+                } else {
+                    this.classList.add('is-invalid');
+                    this.classList.remove('is-valid');
+                }
+            }
+        });
+    }
+
+    // Phone validation feedback
+    if (phoneInput) {
+        phoneInput.addEventListener('blur', function () {
+            if (this.value.trim().length > 0) {
+                if (isValidPhone(this.value.trim())) {
+                    this.classList.remove('is-invalid');
+                    this.classList.add('is-valid');
+                } else {
+                    this.classList.add('is-invalid');
+                    this.classList.remove('is-valid');
+                }
+            }
+        });
+    }
+
+    // DOB validation feedback
+    if (dobInput) {
+        dobInput.addEventListener('blur', function () {
+            if (this.value.trim().length > 0) {
+                if (isValidDOB(this.value.trim())) {
+                    this.classList.remove('is-invalid');
+                    this.classList.add('is-valid');
+                } else {
+                    this.classList.add('is-invalid');
+                    this.classList.remove('is-valid');
+                }
+            }
+        });
+    }
+}
+
+/**
+ * Show loading indicator during import
+ */
+function enhanceImportModal() {
+    const form = document.querySelector('#importModal form');
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Uploading...';
+        });
+    }
+}
+
+/**
+ * Enhance export button with loading indicator
+ */
+function enhanceExportButton() {
+    const exportBtn = document.querySelector('a[href*="Export"]');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', function (e) {
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Exporting...';
+            setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-download"></i> Export';
+            }, 2000);
+        });
+    }
+}
+
+/**
+ * Initialize all enhanced features
+ */
+function initializeEnhancements() {
+    enableRealTimeValidation();
+    enhanceImportModal();
+    enhanceExportButton();
+    
+    // Add CSS classes for invalid/valid states
+    const style = document.createElement('style');
+    style.textContent = `
+        .form-control.is-invalid {
+            border-color: #dc3545;
+            background-image: url("data:image/svg+xml,...");
+        }
+        .form-control.is-valid {
+            border-color: #198754;
+            background-image: url("data:image/svg+xml,...");
+        }
+        .form-control.is-invalid:focus {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+        .form-control.is-valid:focus {
+            border-color: #198754;
+            box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+<!-- 2. UPDATE THE DOMContentLoaded EVENT -->
+
+document.addEventListener('DOMContentLoaded', () => {
+    // ... existing initialization code ...
+    
+    // NEW: Initialize enhancements
+    initializeEnhancements();
+});
+
+<!-- 3. UPDATE THE openCreateModal AND openEditModal FUNCTIONS -->
+
+function openCreateModalEnhanced() {
+    if (!studentModal) return;
+    
+    // Clear previous validation states
+    document.querySelectorAll('.form-control, .form-select').forEach(el => {
+        el.classList.remove('is-invalid', 'is-valid');
+    });
+    
+    // Clear form
+    document.getElementById('dbId').value = '';
+    document.getElementById('inpCode').value = 'AUTO';
+    document.getElementById('inpCode').disabled = true;
+    document.getElementById('inpName').value = '';
+    document.getElementById('inpEmail').value = '';
+    document.getElementById('inpGender').value = 'Male';
+    document.getElementById('inpMajor').value = '';
+    document.getElementById('inpPhone').value = '';
+    document.getElementById('inpAddress').value = '';
+    document.getElementById('inpStatus').value = 'true';
+    if (dobPicker) dobPicker.clear();
+    
+    document.getElementById('modalTitle').innerText = "Add New Student";
+    studentModal.show();
+    
+    // Focus on first input
+    setTimeout(() => document.getElementById('inpName').focus(), 500);
+}
+
+<!-- 4. ADD FORM HINTS IN THE MODAL HTML -->
+<!-- Update the modal-body section to include helpful hints -->
+
+<div class="modal-body p-4">
+    <input type="hidden" id="dbId">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Student Code</label>
+            <input type="text" class="form-control" id="inpCode" placeholder="AUTO" disabled>
+            <small class="text-muted">Automatically generated</small>
+        </div>
+        
+        <div class="col-md-6">
+            <label class="form-label">Full Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="inpName" placeholder="e.g., John Doe" required>
+            <small class="text-muted">Minimum 3 characters</small>
+        </div>
+        
+        <div class="col-md-6">
+            <label class="form-label">Gender</label>
+            <select class="form-select" id="inpGender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="col-md-6">
+            <label class="form-label">Email <span class="text-danger">*</span></label>
+            <input type="email" class="form-control" id="inpEmail" placeholder="e.g., student@example.com" required>
+            <small class="text-muted">Must be a valid email address</small>
+        </div>
+        
+        <div class="col-md-6">
+            <label class="form-label">Date of Birth</label>
+            <input type="text" class="form-control bg-white" id="inpDob" placeholder="YYYY-MM-DD">
+            <small class="text-muted">Age must be between 16-100 years</small>
+        </div>
+        
+        <div class="col-md-6">
+            <label class="form-label">Major (Department)</label>
+            <select class="form-select" id="inpMajor">
+                <option value="">-- Select Major --</option>
+                @foreach (var m in Model.Majors) { <option value="@m">@m</option> }
+            </select>
+        </div>
+        
+        <div class="col-md-6">
+            <label class="form-label">Phone</label>
+            <input type="text" class="form-control" id="inpPhone" placeholder="e.g., 0123456789">
+            <small class="text-muted">10-15 digits with optional +, -, or ()</small>
+        </div>
+        
+        <div class="col-md-6">
+            <label class="form-label">Status</label>
+            <select class="form-select" id="inpStatus">
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+            </select>
+        </div>
+        
+        <div class="col-12">
+            <label class="form-label">Address</label>
+            <textarea class="form-control" id="inpAddress" rows="2" placeholder="Enter full address"></textarea>
+        </div>
+    </div>
+</div>
+
+<!-- 5. UPDATE THE SAVE BUTTON ONCLICK -->
+<!-- Change from onclick="saveStudent()" to onclick="saveStudentEnhanced()" -->
+<button class="btn btn-primary" onclick="saveStudentEnhanced()"><i class="fas fa-save me-1"></i> Save</button>
+
+<!-- 6. UPDATE THE DELETE BUTTONS IN THE TABLE -->
+<!-- Change from onclick="deleteStudent(@s.Id)" to onclick="deleteStudentEnhanced(@s.Id)" -->
+<button type="button" class="btn btn-danger btn-sm" onclick="deleteStudentEnhanced(@s.Id)" title="Delete">
+    <i class="fas fa-trash"></i>
+</button>

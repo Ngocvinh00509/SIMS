@@ -1,0 +1,1224 @@
+﻿@page
+@model SIMS.Api.Pages.StudentsModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Students - SIMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            --success-gradient: linear-gradient(135deg, #198754 0%, #20c997 100%);
+            --danger-gradient: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            --warning-gradient: linear-gradient(135deg, #ffc107 0%, #ffb100 100%);
+            --info-gradient: linear-gradient(135deg, #0dcaf0 0%, #0d7ee5 100%);
+            --accent-color: #87CEFF;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+        }
+
+        main {
+            margin-left: 0;
+            transition: margin-left 0.3s ease;
+            padding-top: 60px;
+        }
+
+        main.expanded { margin-left: 0; }
+
+        /* SIDEBAR STYLES */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--primary-gradient);
+            color: white;
+            padding: 0;
+            z-index: 1030;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.1);
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem 1.5rem;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sidebar-header h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .toggle-btn {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(255,255,255,0.25);
+        }
+
+        .sidebar-toggle {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: fixed;
+            top: 75px;
+            left: 15px;
+            z-index: 1031;
+            display: none;
+        }
+
+        .sidebar-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+        }
+
+        .nav-menu {
+            list-style: none;
+            padding: 1rem 0;
+            margin: 0;
+        }
+
+        .nav-item {
+            margin: 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            padding: 0.875rem 1.5rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding-left: 1.75rem;
+        }
+
+        .nav-link.active {
+            background: rgba(135, 206, 255, 0.2);
+            color: var(--accent-color);
+            border-right: 3px solid var(--accent-color);
+            padding-right: calc(1.5rem - 3px);
+        }
+
+        .nav-icon {
+            font-size: 1.1rem;
+            min-width: 24px;
+        }
+
+        .nav-text {
+            flex: 1;
+        }
+
+        .submenu {
+            list-style: none;
+            padding: 0.5rem 0;
+            margin: 0;
+            background: rgba(0,0,0,0.15);
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .submenu.show {
+            max-height: 500px;
+        }
+
+        .submenu-item {
+            margin: 0;
+        }
+
+        .submenu-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            padding: 0.75rem 1.5rem 0.75rem 3.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .submenu-link:hover {
+            color: white;
+            background: rgba(255,255,255,0.05);
+            padding-left: 3.75rem;
+        }
+
+        .submenu-link.active {
+            color: var(--accent-color);
+        }
+
+        .sidebar-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            border-top: 2px solid rgba(255,255,255,0.1);
+            padding: 1rem 1.5rem;
+        }
+
+        .user-info {
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: rgba(220, 53, 69, 0.8);
+            border-color: #dc3545;
+        }
+
+        /* Adjust navbar and main for sidebar */
+        @@media (min-width: 769px) {
+            main {
+                margin-left: 260px;
+            }
+
+            .navbar {
+                margin-left: 260px;
+                width: calc(100% - 260px);
+            }
+
+            .sidebar-toggle {
+                display: none !important;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .navbar {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            main {
+                margin-left: 0;
+            }
+
+            .toggle-btn {
+                display: block;
+            }
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 1rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1029;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sidebar-toggle {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 60, 114, 0.3);
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--accent-color);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h6 {
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .main-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            background: white;
+            overflow: hidden;
+        }
+
+        .card-header-gradient {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .search-section {
+            background: linear-gradient(135deg, rgba(30,60,114,0.05) 0%, rgba(42,82,152,0.05) 100%);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.2rem rgba(135, 206, 255, 0.2);
+        }
+
+        .btn {
+            padding: 0.65rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(30,60,114,0.3);
+        }
+
+        .btn-success {
+            background: var(--success-gradient);
+            color: white;
+        }
+
+        .btn-success:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(25, 135, 84, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--danger-gradient);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-warning {
+            background: var(--warning-gradient);
+            color: #000;
+        }
+
+        .btn-warning:hover {
+            color: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(255, 193, 7, 0.3);
+        }
+
+        .btn-info {
+            background: var(--info-gradient);
+            color: white;
+        }
+
+        .btn-info:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(13, 202, 240, 0.3);
+        }
+
+        .btn-sm {
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .btn-outline-secondary {
+            border: 2px solid #ddd;
+            color: #666;
+            background: white;
+            font-weight: 600;
+        }
+
+        .btn-outline-secondary:hover {
+            background: white;
+            color: #333;
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, #f0f4f8 0%, #e8eef7 100%);
+        }
+
+        .table th {
+            border: none;
+            font-weight: 700;
+            color: #333;
+            padding: 1rem 0.75rem;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .table tbody tr {
+            border-bottom: 1px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(135, 206, 255, 0.05);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.02);
+        }
+
+        .table td {
+            padding: 1rem 0.75rem;
+            vertical-align: middle;
+        }
+
+        .table-empty {
+            text-align: center;
+            padding: 2rem !important;
+            color: #999;
+            font-style: italic;
+        }
+
+        .badge-active {
+            background: linear-gradient(135deg, #d1e7dd 0%, #c3e6cb 100%);
+            color: #0f5132;
+            padding: 0.5rem 0.85rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(15, 81, 50, 0.15);
+        }
+
+        .badge-inactive {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #842029;
+            padding: 0.5rem 0.85rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            display: inline-block;
+            box-shadow: 0 2px 8px rgba(132, 32, 41, 0.15);
+        }
+
+        .modal-content {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+
+        .modal-header {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 1.5rem;
+        }
+
+        .modal-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .btn-close-white {
+            filter: invert(1) brightness(2);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .text-danger {
+            color: #dc3545 !important;
+            font-weight: 700;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #e0e0e0;
+            padding: 1.5rem;
+            gap: 1rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .pagination {
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .page-link {
+            border-radius: 6px;
+            color: #1e3c72;
+            border: 1px solid #ddd;
+            margin: 0 2px;
+            transition: all 0.3s ease;
+        }
+
+        .page-link:hover {
+            background-color: var(--primary-gradient);
+            color: white;
+            border-color: var(--primary-gradient);
+        }
+
+        .page-link.active {
+            background: var(--primary-gradient);
+            border-color: var(--primary-gradient);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #999;
+        }
+
+        .no-data i {
+            font-size: 3rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+
+        @@media (max-width: 768px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn-sm {
+                width: 100%;
+            }
+
+            .table {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR NAVIGATION -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="background: white; border-radius: 6px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                    <i class="fas fa-graduation-cap" style="font-size: 16px; color: #87CEFF;"></i>
+                </div>
+                <h3 style="margin: 0; font-size: 1.3rem;">SIMS</h3>
+            </div>
+            <button class="toggle-btn" onclick="toggleSidebarMobile()"><i class="fas fa-chevron-left"></i></button>
+        </div>
+        
+        <ul class="nav-menu" id="navMenu">
+            <li class="nav-item">
+                <a href="/" class="nav-link">
+                    <i class="nav-icon fas fa-chart-line"></i>
+                    <span class="nav-text">Dashboard</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="nav-icon fas fa-cog"></i>
+                    <span class="nav-text">Management</span>
+                    <i class="fas fa-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a href="/Students" class="submenu-link active"><i class="fas fa-user-graduate me-2"></i>Students</a></li>
+                    <li class="submenu-item"><a href="/Faculties" class="submenu-link"><i class="fas fa-chalkboard-teacher me-2"></i>Faculties</a></li>
+                    <li class="submenu-item"><a href="/Courses" class="submenu-link"><i class="fas fa-book me-2"></i>Courses</a></li>
+                    <li class="submenu-item"><a href="/Classes" class="submenu-link"><i class="fas fa-chalkboard me-2"></i>Classes</a></li>
+                    <li class="submenu-item"><a href="/Rooms" class="submenu-link"><i class="fas fa-door-open me-2"></i>Rooms</a></li>
+                </ul>
+            </li>
+
+            <li class="nav-item">
+                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="nav-icon fas fa-tasks"></i>
+                    <span class="nav-text">Operations</span>
+                    <i class="fas fa-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a href="/Enrollments" class="submenu-link"><i class="fas fa-user-plus me-2"></i>Enrollments</a></li>
+                    <li class="submenu-item"><a href="/Grades" class="submenu-link"><i class="fas fa-marker me-2"></i>Grades</a></li>
+                    <li class="submenu-item"><a href="/ScheduleManager" class="submenu-link"><i class="far fa-calendar-alt me-2"></i>Schedule</a></li>
+                    <li class="submenu-item"><a href="/AttendanceManager" class="submenu-link"><i class="fas fa-user-check me-2"></i>Attendance</a></li>
+                </ul>
+            </li>
+
+            <li class="nav-item">
+                <a href="/Import" class="nav-link">
+                    <i class="nav-icon fas fa-upload"></i>
+                    <span class="nav-text">Import Data</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <i class="fas fa-user-circle me-2"></i>
+                <span id="userDisplay">Admin</span>
+            </div>
+            <a href="/Login?handler=Logout" class="logout-btn">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Mobile Sidebar Toggle Button -->
+    <button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebarMobile()" title="Toggle Sidebar">
+        <i class="fas fa-bars"></i>
+    </button>
+        <div class="container-fluid px-4">
+            <a class="navbar-brand me-3" href="/Index"><i class="fas fa-graduation-cap me-2"></i>SIMS</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <span class="navbar-text ms-3 fw-600">Student Management</span>
+                <div class="d-flex ms-auto gap-2">
+                    <a href="/Index" class="btn btn-outline-secondary btn-sm"><i class="fas fa-home me-1"></i>Dashboard</a>
+                    <a href="/Login?handler=Logout" class="btn btn-outline-danger btn-sm"><i class="fas fa-sign-out-alt me-1"></i>Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container-fluid px-4 py-4">
+            <!-- Statistics Dashboard -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <h6><i class="fas fa-users me-2"></i>Total Students</h6>
+                    <div class="stat-value">@Model.Students.Count</div>
+                </div>
+                <div class="stat-card">
+                    <h6><i class="fas fa-check-circle me-2"></i>Active</h6>
+                    <div class="stat-value">@Model.Students.Count(s => s.IsActive)</div>
+                </div>
+                <div class="stat-card">
+                    <h6><i class="fas fa-times-circle me-2"></i>Inactive</h6>
+                    <div class="stat-value">@Model.Students.Count(s => !s.IsActive)</div>
+                </div>
+            </div>
+
+            @if (TempData["SuccessMsg"] != null)
+            {
+                <script>document.addEventListener('DOMContentLoaded', () => Swal.fire('Success', '@TempData["SuccessMsg"]', 'success'));</script>
+            }
+            @if (TempData["ErrorMsg"] != null)
+            {
+                <script>document.addEventListener('DOMContentLoaded', () => Swal.fire('Error', '@TempData["ErrorMsg"]', 'error'));</script>
+            }
+
+            <!-- Main Card -->
+            <div class="card main-card">
+                <div class="card-header-gradient">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-table me-2"></i>Students List</h5>
+                        <div class="btn-group" role="group">
+                            <a href="/Students?handler=Export" class="btn btn-outline-light btn-sm" title="Export to CSV">
+                                <i class="fas fa-file-download me-1"></i>Export
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <!-- Search & Filters Section -->
+                    <div class="search-section">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <form method="get" class="d-flex gap-2">
+                                    <input type="text" name="SearchTerm" class="form-control" placeholder="🔍 Search by Code, Name, Email..." value="@Model.SearchTerm">
+                                    <button type="submit" class="btn btn-primary btn-sm" title="Search"><i class="fas fa-search"></i></button>
+                                    @if (!string.IsNullOrEmpty(Model.SearchTerm))
+                                    {
+                                        <a href="/Students" class="btn btn-outline-secondary btn-sm" title="Clear"><i class="fas fa-times"></i></a>
+                                    }
+                                </form>
+                            </div>
+                            <div class="col-md-8 d-flex gap-2 justify-content-end">
+                                <button class="btn btn-success" onclick="openImportModal()" title="Import CSV">
+                                    <i class="fas fa-file-upload me-1"></i>Import
+                                </button>
+                                <button class="btn btn-primary" onclick="openCreateModal()" title="Add New Student">
+                                    <i class="fas fa-plus me-1"></i>Create New
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Students Table -->
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th><i class="fas fa-hashtag me-2"></i>Code</th>
+                                    <th><i class="fas fa-user me-2"></i>Full Name</th>
+                                    <th><i class="fas fa-venus-mars me-2"></i>Gender</th>
+                                    <th><i class="fas fa-envelope me-2"></i>Email</th>
+                                    <th><i class="fas fa-book me-2"></i>Major</th>
+                                    <th><i class="fas fa-signal me-2"></i>Status</th>
+                                    <th class="text-center"><i class="fas fa-cog me-2"></i>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Students.Count == 0)
+                                {
+                                    <tr>
+                                        <td colspan="7" class="table-empty">
+                                            <i class="fas fa-inbox"></i>
+                                            <p class="mt-2">No students found. <a href="javascript:void(0)" onclick="openCreateModal()">Create one now</a></p>
+                                        </td>
+                                    </tr>
+                                }
+                                @foreach (var s in Model.Students)
+                                {
+                                    <tr>
+                                        <td><strong class="text-primary">@s.StudentNumber</strong></td>
+                                        <td>@s.FullName</td>
+                                        <td><span class="badge bg-light text-dark">@(string.IsNullOrEmpty(s.Gender) ? "-" : s.Gender)</span></td>
+                                        <td><small>@s.Email</small></td>
+                                        <td>@(string.IsNullOrEmpty(s.Department) ? "-" : s.Department)</td>
+                                        <td>
+                                            @if (s.IsActive)
+                                            {
+                                                <span class="badge-active"><i class="fas fa-circle-check me-1"></i>Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge-inactive"><i class="fas fa-circle-xmark me-1"></i>Inactive</span>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="action-buttons">
+                                                <button class="btn btn-info btn-sm" onclick="openViewModal(@s.Id)" title="View Details">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                <button class="btn btn-warning btn-sm" onclick="openEditModal(@s.Id)" title="Edit">
+                                                    <i class="fas fa-pen"></i>
+                                                </button>
+                                                <button class="btn btn-danger btn-sm" onclick="deleteStudent(@s.Id)" title="Delete">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Create/Edit Student Modal -->
+    <div class="modal fade" id="studentModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle"><i class="fas fa-user-plus me-2"></i>Student Information</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="dbId">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label"><i class="fas fa-barcode me-1"></i>Student Code</label>
+                            <input type="text" class="form-control" id="inpCode" placeholder="AUTO" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label"><i class="fas fa-user me-1"></i>Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="inpName" required placeholder="Enter full name">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label"><i class="fas fa-venus-mars me-1"></i>Gender</label>
+                            <select class="form-select" id="inpGender">
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label"><i class="fas fa-envelope me-1"></i>Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" id="inpEmail" required placeholder="Enter email">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label"><i class="fas fa-calendar me-1"></i>Date of Birth</label>
+                            <input type="text" class="form-control bg-white" id="inpDob" placeholder="YYYY-MM-DD" readonly>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label"><i class="fas fa-book me-1"></i>Major (Department)</label>
+                            <select class="form-select" id="inpMajor">
+                                <option value="">-- Select Major --</option>
+                                @foreach (var m in Model.Majors)
+                                {
+                                    <option value="@m">@m</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label"><i class="fas fa-phone me-1"></i>Phone</label>
+                            <input type="text" class="form-control" id="inpPhone" placeholder="Enter phone number">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label"><i class="fas fa-signal me-1"></i>Status</label>
+                            <select class="form-select" id="inpStatus">
+                                <option value="true">Active</option>
+                                <option value="false">Inactive</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label"><i class="fas fa-map-marker-alt me-1"></i>Address</label>
+                            <textarea class="form-control" id="inpAddress" rows="2" placeholder="Enter address"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-primary" onclick="saveStudent()"><i class="fas fa-save me-1"></i>Save</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div class="modal fade" id="importModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title"><i class="fas fa-file-upload me-2"></i>Import Students</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="post" enctype="multipart/form-data" asp-page-handler="Import">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-file-csv me-1"></i>Select CSV File</label>
+                            <input type="file" class="form-control" name="csvFile" accept=".csv" required>
+                            <small class="text-muted d-block mt-2">📋 Format: Code, Name, Gender, Email, Phone, Department, Address, DOB</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success"><i class="fas fa-upload me-1"></i>Upload</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Modal -->
+    <div class="modal fade" id="viewModal" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-id-card me-2"></i>Student Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <h6 class="text-muted"><i class="fas fa-barcode me-1"></i>Student Code</h6>
+                            <p class="fw-bold text-primary" id="vId">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted"><i class="fas fa-user me-1"></i>Full Name</h6>
+                            <p class="fw-bold" id="vName">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted"><i class="fas fa-venus-mars me-1"></i>Gender</h6>
+                            <p id="vGender">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted"><i class="fas fa-envelope me-1"></i>Email</h6>
+                            <p id="vEmail">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted"><i class="fas fa-phone me-1"></i>Phone</h6>
+                            <p id="vPhone">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted"><i class="fas fa-calendar me-1"></i>Date of Birth</h6>
+                            <p id="vDob">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted"><i class="fas fa-book me-1"></i>Major</h6>
+                            <p id="vMajor">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted"><i class="fas fa-map-marker-alt me-1"></i>Address</h6>
+                            <p id="vAddress">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted"><i class="fas fa-signal me-1"></i>Status</h6>
+                            <p id="vStatus">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ===== SIDEBAR FUNCTIONS =====
+        function toggleSidebarMobile() {
+            const sidebar = document.getElementById('sidebar');
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            sidebar?.classList.toggle('show');
+            sidebarToggle?.classList.toggle('active');
+        }
+
+        function toggleSubmenu(element) {
+            const submenu = element.nextElementSibling;
+            if(submenu && submenu.classList.contains('submenu')) {
+                // Close other open submenus
+                document.querySelectorAll('.submenu.show').forEach(menu => {
+                    if(menu !== submenu) menu.classList.remove('show');
+                });
+                submenu.classList.toggle('show');
+                element.querySelector('.fa-chevron-down')?.classList.toggle('fa-rotate-180');
+            }
+        }
+
+        // Close sidebar when clicking on a link (mobile)
+        document.querySelectorAll('.submenu-link').forEach(link => {
+            link.addEventListener('click', () => {
+                if(window.innerWidth <= 768) {
+                    document.getElementById('sidebar')?.classList.remove('show');
+                    document.getElementById('sidebarToggle')?.classList.remove('active');
+                }
+            });
+        });
+
+        // Open Management submenu by default on Students page
+        window.addEventListener('load', () => {
+            const mgmtLink = document.querySelector('.nav-link[onclick*="toggleSubmenu"]');
+            if(mgmtLink) {
+                const submenu = mgmtLink.nextElementSibling;
+                if(submenu) submenu.classList.add('show');
+            }
+        });
+
+        const API_URL = '/api/Students';
+        let dobPicker;
+        let studentModal, viewModal, importModal;
+
+        // ===== SINGLE DOMContentLoaded Event - ALL INITIALIZATION HERE =====
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Initialize date picker
+            dobPicker = flatpickr("#inpDob", { dateFormat: "Y-m-d" });
+            
+            // 2. Initialize modals after DOM is ready
+            studentModal = new bootstrap.Modal(document.getElementById('studentModal'));
+            viewModal = new bootstrap.Modal(document.getElementById('viewModal'));
+            importModal = new bootstrap.Modal(document.getElementById('importModal'));
+            
+            console.log('✓ All Student Management initialization complete');
+        });
+
+        function openImportModal() {
+            if(!importModal) {
+                console.error('Import modal not initialized');
+                return;
+            }
+            importModal.show();
+        }
+
+        function openCreateModal() {
+            try {
+                if(!studentModal) return;
+                document.getElementById('dbId').value = '';
+                document.getElementById('inpCode').value = 'AUTO';
+                document.getElementById('inpCode').disabled = true;
+                document.getElementById('inpName').value = '';
+                document.getElementById('inpEmail').value = '';
+                document.getElementById('inpGender').value = 'Male';
+                document.getElementById('inpMajor').value = '';
+                document.getElementById('inpPhone').value = '';
+                document.getElementById('inpAddress').value = '';
+                document.getElementById('inpStatus').value = 'true';
+                if(dobPicker) dobPicker.clear();
+                document.getElementById('modalTitle').innerHTML = '<i class="fas fa-user-plus me-2"></i>Add New Student';
+                studentModal.show();
+            } catch(err) {
+                console.error('Error in openCreateModal:', err);
+                Swal.fire('Error', 'Failed to open create form', 'error');
+            }
+        }
+
+        async function openEditModal(id) {
+            try {
+                if(!studentModal) return;
+                const res = await fetch(`${API_URL}/${id}`);
+                if(!res.ok) throw new Error('Failed to load student');
+                const s = await res.json();
+                
+                document.getElementById('dbId').value = s.id;
+                document.getElementById('inpCode').value = s.studentNumber;
+                document.getElementById('inpCode').disabled = true;
+                document.getElementById('inpName').value = s.fullName;
+                document.getElementById('inpEmail').value = s.email;
+                document.getElementById('inpGender').value = s.gender || 'Male';
+                document.getElementById('inpMajor').value = s.department || '';
+                document.getElementById('inpPhone').value = s.phoneNumber || '';
+                document.getElementById('inpAddress').value = s.address || '';
+                document.getElementById('inpStatus').value = s.isActive ? 'true' : 'false';
+                
+                if(dobPicker) {
+                    if(s.dateOfBirth) dobPicker.setDate(s.dateOfBirth.split('T')[0]);
+                    else dobPicker.clear();
+                }
+                
+                document.getElementById('modalTitle').innerHTML = '<i class="fas fa-user-edit me-2"></i>Edit Student';
+                studentModal.show();
+            } catch(err) {
+                console.error('Error in openEditModal:', err);
+                Swal.fire('Error', 'Failed to load student details', 'error');
+            }
+        }
+
+        async function saveStudent() {
+            try {
+                const fullName = document.getElementById('inpName').value.trim();
+                const email = document.getElementById('inpEmail').value.trim();
+                
+                if(!fullName) {
+                    Swal.fire('Warning', 'Full Name is required', 'warning');
+                    return;
+                }
+                if(!email) {
+                    Swal.fire('Warning', 'Email is required', 'warning');
+                    return;
+                }
+
+                const id = document.getElementById('dbId').value;
+                const payload = {
+                    id: id ? parseInt(id) : 0,
+                    studentNumber: document.getElementById('inpCode').value,
+                    fullName: fullName,
+                    email: email,
+                    gender: document.getElementById('inpGender').value,
+                    department: document.getElementById('inpMajor').value,
+                    phoneNumber: document.getElementById('inpPhone').value,
+                    address: document.getElementById('inpAddress').value,
+                    isActive: document.getElementById('inpStatus').value === 'true',
+                    dateOfBirth: document.getElementById('inpDob').value || null
+                };
+
+                const method = id ? 'PUT' : 'POST';
+                const url = id ? `${API_URL}/${id}` : API_URL;
+
+                const res = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    studentModal.hide();
+                    Swal.fire('Success', 'Student saved successfully!', 'success').then(() => location.reload());
+                } else {
+                    const errorData = await res.json().catch(() => ({}));
+                    Swal.fire('Error', errorData.message || 'Failed to save student', 'error');
+                }
+            } catch(err) {
+                console.error('Error in saveStudent:', err);
+                Swal.fire('Error', 'An error occurred while saving', 'error');
+            }
+        }
+
+        async function deleteStudent(id) {
+            try {
+                const result = await Swal.fire({
+                    title: 'Confirm Delete',
+                    text: 'Are you sure you want to delete this student? This action cannot be undone.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: 'Yes, delete it!',
+                    cancelButtonText: 'Cancel'
+                });
+
+                if(!result.isConfirmed) return;
+
+                const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                if(res.ok) {
+                    Swal.fire('Success', 'Student deleted successfully!', 'success').then(() => location.reload());
+                } else {
+                    Swal.fire('Error', 'Failed to delete student', 'error');
+                }
+            } catch(err) {
+                console.error('Error in deleteStudent:', err);
+                Swal.fire('Error', 'An error occurred while deleting', 'error');
+            }
+        }
+
+        async function openViewModal(id) {
+            try {
+                if(!viewModal) return;
+                const res = await fetch(`${API_URL}/${id}`);
+                if(!res.ok) throw new Error('Failed to load student details');
+                const s = await res.json();
+                
+                document.getElementById('vId').innerText = s.studentNumber;
+                document.getElementById('vName').innerText = s.fullName;
+                document.getElementById('vGender').innerText = s.gender || '-';
+                document.getElementById('vEmail').innerText = s.email;
+                document.getElementById('vPhone').innerText = s.phoneNumber||'-';
+                document.getElementById('vMajor').innerText = s.department||'-';
+                document.getElementById('vAddress').innerText = s.address||'-';
+                document.getElementById('vStatus').innerHTML = s.isActive ? 
+                    '<span class="badge-active"><i class="fas fa-circle-check me-1"></i>Active</span>' : 
+                    '<span class="badge-inactive"><i class="fas fa-circle-xmark me-1"></i>Inactive</span>';
+                document.getElementById('vDob').innerText = s.dateOfBirth ? new Date(s.dateOfBirth).toLocaleDateString('en-GB') : '-';
+                
+                viewModal.show();
+            } catch(err) {
+                console.error('Error in openViewModal:', err);
+                Swal.fire('Error', 'Failed to load student details', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

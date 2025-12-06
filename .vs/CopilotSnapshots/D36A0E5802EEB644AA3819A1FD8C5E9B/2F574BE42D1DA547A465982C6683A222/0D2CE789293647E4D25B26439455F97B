@@ -1,0 +1,909 @@
+﻿using SIMS.Core.Entities;
+using SIMS.Core.Interfaces;
+using SIMS.Services.DTOs;
+using SIMS.Services.Interfaces;
+using SIMS.Services.Services;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace SIMS.Tests
+{
+    /// <summary>
+    /// Mock Course Repository for testing
+    /// </summary>
+    public class MockCourseRepository : IRepository<Course>
+    {
+        private readonly List<Course> _courses = new List<Course>();
+        private int _nextId = 1;
+
+        public Task AddAsync(Course entity)
+        {
+            if (entity.Id == 0)
+                entity.Id = _nextId++;
+
+            _courses.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<Course>> GetAllAsync() => Task.FromResult((IEnumerable<Course>)_courses);
+
+        public Task<Course?> GetByIdAsync(int id) => Task.FromResult(_courses.FirstOrDefault(c => c.Id == id));
+
+        public void Remove(Course entity) => _courses.Remove(entity);
+
+        public void Update(Course entity) { }
+
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Mock Faculty Repository for testing
+    /// </summary>
+    public class MockFacultyRepository : IRepository<Faculty>
+    {
+        private readonly List<Faculty> _faculties = new List<Faculty>();
+        private int _nextId = 1;
+
+        public Task AddAsync(Faculty entity)
+        {
+            if (entity.Id == 0)
+                entity.Id = _nextId++;
+
+            _faculties.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<Faculty>> GetAllAsync() => Task.FromResult((IEnumerable<Faculty>)_faculties);
+
+        public Task<Faculty?> GetByIdAsync(int id) => Task.FromResult(_faculties.FirstOrDefault(f => f.Id == id));
+
+        public void Remove(Faculty entity) => _faculties.Remove(entity);
+
+        public void Update(Faculty entity) { }
+
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Comprehensive Unit Tests for CourseService class
+    /// </summary>
+    public class CourseServiceTests
+    {
+        #region Setup Helper Methods
+
+        private ICourseService CreateCourseService(
+            MockCourseRepository? courseRepo = null,
+            MockFacultyRepository? facultyRepo = null)
+        {
+            courseRepo ??= new MockCourseRepository();
+            facultyRepo ??= new MockFacultyRepository();
+            return new CourseService(courseRepo, facultyRepo);
+        }
+
+        private Course CreateTestCourse(
+            int id = 1,
+            string courseCode = "PRG101",
+            string courseName = "Introduction to Programming",
+            int credits = 3,
+            string category = "Information Technology",
+            string lecturer = "Th?y Quang",
+            int? facultyId = 1,
+            string dayOfWeek = "Monday",
+            int timeSlot = 1,
+            string room = "A101",
+            DateTime? classDate = null,
+            bool isActive = true)
+        {
+            return new Course
+            {
+                Id = id,
+                CourseCode = courseCode,
+                CourseName = courseName,
+                Credits = credits,
+                Description = "Learn programming basics",
+                Category = category,
+                Lecturer = lecturer,
+                FacultyId = facultyId,
+                DayOfWeek = dayOfWeek,
+                TimeSlot = timeSlot,
+                Room = room,
+                ClassDate = classDate ?? new DateTime(2025, 12, 01),
+                StartDate = new DateTime(2025, 12, 01),
+                EndDate = new DateTime(2026, 04, 01),
+                IsActive = isActive
+            };
+        }
+
+        private CourseDto CreateTestCourseDto(
+            string courseCode = "PRG101",
+            string courseName = "Introduction to Programming",
+            int credits = 3,
+            string category = "Information Technology",
+            string lecturer = "Th?y Quang",
+            int? facultyId = 1,
+            string dayOfWeek = "Monday",
+            int timeSlot = 1,
+            string room = "A101",
+            DateTime? classDate = null)
+        {
+            return new CourseDto
+            {
+                CourseCode = courseCode,
+                CourseName = courseName,
+                Credits = credits,
+                Description = "Learn programming basics",
+                Category = category,
+                Lecturer = lecturer,
+                FacultyId = facultyId,
+                DayOfWeek = dayOfWeek,
+                TimeSlot = timeSlot,
+                Room = room,
+                ClassDate = classDate ?? new DateTime(2025, 12, 01),
+                StartDate = new DateTime(2025, 12, 01),
+                EndDate = new DateTime(2026, 04, 01),
+                IsActive = true
+            };
+        }
+
+        private Faculty CreateTestFaculty(int id = 1, string fullName = "Th?y Quang")
+        {
+            return new Faculty
+            {
+                Id = id,
+                StaffNumber = "LEC001",
+                FullName = fullName,
+                Email = $"{fullName}@school.edu",
+                Role = "Faculty",
+                Department = "Information Technology",
+                Degree = "Master",
+                IsActive = true
+            };
+        }
+
+        #endregion
+
+        #region GetAllAsync Tests
+
+        [Fact]
+        public async Task GetAllAsync_Should_Return_All_Courses()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var facultyRepo = new MockFacultyRepository();
+            
+            await courseRepo.AddAsync(CreateTestCourse(1, "PRG101", "Programming 1"));
+            await courseRepo.AddAsync(CreateTestCourse(2, "PRG102", "Programming 2"));
+            await courseRepo.AddAsync(CreateTestCourse(3, "MOB101", "Mobile Dev"));
+
+            var service = CreateCourseService(courseRepo, facultyRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(3, result.Count());
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Return_Empty_List_When_No_Courses()
+        {
+            // Arrange
+            var service = CreateCourseService();
+
+            // Act
+            var result = await service.GetAllAsync();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Empty(result);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Map_All_Course_Properties()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var facultyRepo = new MockFacultyRepository();
+
+            var course = CreateTestCourse(
+                1,
+                "PRG101",
+                "Programming 1",
+                3,
+                "Information Technology",
+                "Th?y Quang",
+                1);
+            await courseRepo.AddAsync(course);
+
+            var service = CreateCourseService(courseRepo, facultyRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+            var courseDto = result.First();
+
+            // Assert
+            Assert.Equal("PRG101", courseDto.CourseCode);
+            Assert.Equal("Programming 1", courseDto.CourseName);
+            Assert.Equal(3, courseDto.Credits);
+            Assert.Equal("Information Technology", courseDto.Category);
+            Assert.Equal("Monday", courseDto.DayOfWeek);
+            Assert.Equal(1, courseDto.TimeSlot);
+            Assert.Equal("A101", courseDto.Room);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Join_With_Faculty_Information()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var facultyRepo = new MockFacultyRepository();
+
+            var faculty = CreateTestFaculty(1, "Th?y Quang");
+            await facultyRepo.AddAsync(faculty);
+
+            var course = CreateTestCourse(1, "PRG101", facultyId: 1);
+            await courseRepo.AddAsync(course);
+
+            var service = CreateCourseService(courseRepo, facultyRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+            var courseDto = result.First();
+
+            // Assert
+            Assert.NotNull(courseDto.Lecturer);
+            Assert.Equal("Th?y Quang", courseDto.Lecturer);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Return_TBA_When_Faculty_Not_Found()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var facultyRepo = new MockFacultyRepository();
+
+            var course = CreateTestCourse(1, "PRG101", facultyId: 999); // Non-existent faculty
+            await courseRepo.AddAsync(course);
+
+            var service = CreateCourseService(courseRepo, facultyRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+            var courseDto = result.First();
+
+            // Assert
+            Assert.Equal("TBA", courseDto.Lecturer);
+        }
+
+        #endregion
+
+        #region GetByIdAsync Tests
+
+        [Fact]
+        public async Task GetByIdAsync_Should_Return_Course_When_Exists()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var facultyRepo = new MockFacultyRepository();
+
+            var course = CreateTestCourse(1, "PRG101", "Programming 1");
+            await courseRepo.AddAsync(course);
+
+            var service = CreateCourseService(courseRepo, facultyRepo);
+
+            // Act
+            var result = await service.GetByIdAsync(1);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal("PRG101", result.CourseCode);
+            Assert.Equal("Programming 1", result.CourseName);
+        }
+
+        [Fact]
+        public async Task GetByIdAsync_Should_Return_Null_When_Course_Not_Found()
+        {
+            // Arrange
+            var service = CreateCourseService();
+
+            // Act
+            var result = await service.GetByIdAsync(999);
+
+            // Assert
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetByIdAsync_Should_Include_All_Course_Details()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var facultyRepo = new MockFacultyRepository();
+
+            var course = CreateTestCourse(
+                1,
+                "MOB101",
+                "Mobile Development",
+                3,
+                "Information Technology",
+                "Th?y Quang",
+                1,
+                "Wednesday",
+                2,
+                "A102");
+            await courseRepo.AddAsync(course);
+
+            var service = CreateCourseService(courseRepo, facultyRepo);
+
+            // Act
+            var result = await service.GetByIdAsync(1);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(1, result.Id);
+            Assert.Equal("MOB101", result.CourseCode);
+            Assert.Equal("Mobile Development", result.CourseName);
+            Assert.Equal("Information Technology", result.Category);
+            Assert.Equal("Wednesday", result.DayOfWeek);
+            Assert.Equal(2, result.TimeSlot);
+            Assert.Equal("A102", result.Room);
+        }
+
+        #endregion
+
+        #region CreateAsync Tests
+
+        [Fact]
+        public async Task CreateAsync_Should_Create_New_Course_With_Valid_DTO()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+            var courseDto = CreateTestCourseDto("PRG101", "Programming 1");
+
+            // Act
+            var result = await service.CreateAsync(courseDto);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.Id > 0);
+            Assert.Equal("PRG101", result.CourseCode);
+        }
+
+        [Fact]
+        public async Task CreateAsync_Should_Persist_All_Course_Details()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+            var courseDto = CreateTestCourseDto(
+                "MOB101",
+                "Mobile Development",
+                4,
+                "Information Technology",
+                "Th?y Quang",
+                1,
+                "Wednesday",
+                2,
+                "A102");
+
+            // Act
+            var result = await service.CreateAsync(courseDto);
+
+            // Assert
+            var allCourses = await courseRepo.GetAllAsync();
+            var created = allCourses.First();
+            Assert.Equal("MOB101", created.CourseCode);
+            Assert.Equal("Mobile Development", created.CourseName);
+            Assert.Equal(4, created.Credits);
+            Assert.Equal("Information Technology", created.Category);
+            Assert.Equal("Wednesday", created.DayOfWeek);
+            Assert.Equal(2, created.TimeSlot);
+            Assert.Equal("A102", created.Room);
+        }
+
+        [Fact]
+        public async Task CreateAsync_Should_Create_Multiple_Courses()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            // Act
+            await service.CreateAsync(CreateTestCourseDto("PRG101", "Programming 1"));
+            await service.CreateAsync(CreateTestCourseDto("PRG102", "Programming 2"));
+            await service.CreateAsync(CreateTestCourseDto("MOB101", "Mobile Dev"));
+
+            // Assert
+            var courses = await courseRepo.GetAllAsync();
+            Assert.Equal(3, courses.Count());
+        }
+
+        [Fact]
+        public async Task CreateAsync_Should_Handle_Different_Credits()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            // Act
+            await service.CreateAsync(CreateTestCourseDto(credits: 1));
+            await service.CreateAsync(CreateTestCourseDto("PRG102", credits: 3));
+            await service.CreateAsync(CreateTestCourseDto("PRG103", credits: 4));
+
+            // Assert
+            var courses = await courseRepo.GetAllAsync();
+            Assert.Contains(courses, c => c.Credits == 1);
+            Assert.Contains(courses, c => c.Credits == 3);
+            Assert.Contains(courses, c => c.Credits == 4);
+        }
+
+        [Fact]
+        public async Task CreateAsync_Should_Handle_Different_Categories()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            // Act
+            await service.CreateAsync(CreateTestCourseDto(category: "Information Technology"));
+            await service.CreateAsync(CreateTestCourseDto("BIZ101", "Business Course", category: "Business"));
+            await service.CreateAsync(CreateTestCourseDto("GD101", "Design Course", category: "Graphic Design"));
+
+            // Assert
+            var courses = await courseRepo.GetAllAsync();
+            Assert.Contains(courses, c => c.Category == "Information Technology");
+            Assert.Contains(courses, c => c.Category == "Business");
+            Assert.Contains(courses, c => c.Category == "Graphic Design");
+        }
+
+        #endregion
+
+        #region UpdateAsync Tests
+
+        [Fact]
+        public async Task UpdateAsync_Should_Update_Course_When_Exists()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            var course = CreateTestCourse(1, "PRG101", "Programming 1");
+            await courseRepo.AddAsync(course);
+
+            var updateDto = CreateTestCourseDto("PRG101_UPDATED", "Programming 1 Updated");
+
+            // Act
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert
+            var updated = await courseRepo.GetByIdAsync(1);
+            Assert.Equal("PRG101_UPDATED", updated.CourseCode);
+            Assert.Equal("Programming 1 Updated", updated.CourseName);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Should_Not_Throw_When_Course_Not_Found()
+        {
+            // Arrange
+            var service = CreateCourseService();
+            var updateDto = CreateTestCourseDto();
+
+            // Act & Assert - should not throw
+            await service.UpdateAsync(999, updateDto);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Should_Update_All_Editable_Fields()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            var course = CreateTestCourse(1, "PRG101", "Programming 1", 3, "IT");
+            await courseRepo.AddAsync(course);
+
+            var updateDto = new CourseDto
+            {
+                CourseCode = "PRG101_NEW",
+                CourseName = "Programming 1 Advanced",
+                Credits = 4,
+                Description = "Updated description",
+                Category = "Information Technology",
+                Lecturer = "Cô Linh",
+                FacultyId = 2,
+                DayOfWeek = "Friday",
+                TimeSlot = 3,
+                Room = "B201",
+                ClassDate = new DateTime(2026, 01, 15),
+                StartDate = new DateTime(2026, 01, 01),
+                EndDate = new DateTime(2026, 05, 01),
+                IsActive = false
+            };
+
+            // Act
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert
+            var updated = await courseRepo.GetByIdAsync(1);
+            Assert.Equal("PRG101_NEW", updated.CourseCode);
+            Assert.Equal("Programming 1 Advanced", updated.CourseName);
+            Assert.Equal(4, updated.Credits);
+            Assert.Equal("Information Technology", updated.Category);
+            Assert.Equal("Cô Linh", updated.Lecturer);
+            Assert.Equal("Friday", updated.DayOfWeek);
+            Assert.Equal(3, updated.TimeSlot);
+            Assert.Equal("B201", updated.Room);
+            Assert.False(updated.IsActive);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Should_Preserve_ID()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            var course = CreateTestCourse(1, "PRG101", "Programming 1");
+            await courseRepo.AddAsync(course);
+
+            var updateDto = CreateTestCourseDto(courseCode: "PRG101_UPDATED");
+
+            // Act
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert
+            var updated = await courseRepo.GetByIdAsync(1);
+            Assert.Equal(1, updated.Id);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Should_Update_ClassDate()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            var originalDate = new DateTime(2025, 12, 01);
+            var newDate = new DateTime(2025, 12, 15);
+
+            var course = CreateTestCourse(1, "PRG101", classDate: originalDate);
+            await courseRepo.AddAsync(course);
+
+            var updateDto = CreateTestCourseDto(classDate: newDate);
+
+            // Act
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert
+            var updated = await courseRepo.GetByIdAsync(1);
+            Assert.Equal(newDate, updated.ClassDate);
+        }
+
+        #endregion
+
+        #region DeleteAsync Tests
+
+        [Fact]
+        public async Task DeleteAsync_Should_Remove_Course_When_Exists()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            var course = CreateTestCourse(1, "PRG101", "Programming 1");
+            await courseRepo.AddAsync(course);
+
+            // Act
+            await service.DeleteAsync(1);
+
+            // Assert
+            var deleted = await courseRepo.GetByIdAsync(1);
+            Assert.Null(deleted);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_Should_Not_Throw_When_Course_Not_Found()
+        {
+            // Arrange
+            var service = CreateCourseService();
+
+            // Act & Assert - should not throw
+            await service.DeleteAsync(999);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_Should_Remove_Correct_Course()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            await courseRepo.AddAsync(CreateTestCourse(1, "PRG101", "Programming 1"));
+            await courseRepo.AddAsync(CreateTestCourse(2, "PRG102", "Programming 2"));
+            await courseRepo.AddAsync(CreateTestCourse(3, "MOB101", "Mobile Dev"));
+
+            // Act
+            await service.DeleteAsync(2);
+
+            // Assert
+            var remaining = await courseRepo.GetAllAsync();
+            Assert.Equal(2, remaining.Count());
+            Assert.Null(await courseRepo.GetByIdAsync(2));
+            Assert.NotNull(await courseRepo.GetByIdAsync(1));
+            Assert.NotNull(await courseRepo.GetByIdAsync(3));
+        }
+
+        #endregion
+
+        #region IsCourseCodeExistsAsync Tests
+
+        [Fact]
+        public async Task IsCourseCodeExistsAsync_Should_Return_True_When_Code_Exists()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            var course = CreateTestCourse(1, "PRG101");
+            await courseRepo.AddAsync(course);
+
+            // Act
+            var result = await service.IsCourseCodeExistsAsync("PRG101");
+
+            // Assert
+            Assert.True(result);
+        }
+
+        [Fact]
+        public async Task IsCourseCodeExistsAsync_Should_Return_False_When_Code_Not_Exists()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            var course = CreateTestCourse(1, "PRG101");
+            await courseRepo.AddAsync(course);
+
+            // Act
+            var result = await service.IsCourseCodeExistsAsync("MOB101");
+
+            // Assert
+            Assert.False(result);
+        }
+
+        [Fact]
+        public async Task IsCourseCodeExistsAsync_Should_Be_Case_Sensitive()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            var course = CreateTestCourse(1, "PRG101");
+            await courseRepo.AddAsync(course);
+
+            // Act
+            var result = await service.IsCourseCodeExistsAsync("prg101");
+
+            // Assert
+            Assert.False(result); // Should be case sensitive
+        }
+
+        [Fact]
+        public async Task IsCourseCodeExistsAsync_Should_Handle_Empty_Repository()
+        {
+            // Arrange
+            var service = CreateCourseService();
+
+            // Act
+            var result = await service.IsCourseCodeExistsAsync("PRG101");
+
+            // Assert
+            Assert.False(result);
+        }
+
+        #endregion
+
+        #region Integration Tests
+
+        [Fact]
+        public async Task Full_Workflow_Create_Retrieve_Update()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var facultyRepo = new MockFacultyRepository();
+            var service = CreateCourseService(courseRepo, facultyRepo);
+            var courseDto = CreateTestCourseDto("PRG101", "Programming 1");
+
+            // Act - Create
+            var created = await service.CreateAsync(courseDto);
+            Assert.True(created.Id > 0);
+
+            // Act - Retrieve
+            var retrieved = await service.GetByIdAsync(created.Id);
+            Assert.NotNull(retrieved);
+            Assert.Equal("PRG101", retrieved.CourseCode);
+
+            // Act - Update
+            var updateDto = CreateTestCourseDto("PRG101_UPDATED", "Programming 1 Updated");
+            await service.UpdateAsync(created.Id, updateDto);
+
+            // Act - Retrieve updated
+            var updated = await service.GetByIdAsync(created.Id);
+            Assert.Equal("PRG101_UPDATED", updated.CourseCode);
+        }
+
+        [Fact]
+        public async Task Full_Workflow_Create_Delete_Verify()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            // Act - Create multiple courses
+            await service.CreateAsync(CreateTestCourseDto("PRG101", "Programming 1"));
+            await service.CreateAsync(CreateTestCourseDto("PRG102", "Programming 2"));
+            await service.CreateAsync(CreateTestCourseDto("MOB101", "Mobile Dev"));
+
+            var allBefore = await service.GetAllAsync();
+            Assert.Equal(3, allBefore.Count());
+
+            // Act - Delete one course
+            var courseToDelete = allBefore.First();
+            await service.DeleteAsync(courseToDelete.Id);
+
+            // Act - Retrieve all
+            var allAfter = await service.GetAllAsync();
+
+            // Assert
+            Assert.Equal(2, allAfter.Count());
+            Assert.DoesNotContain(allAfter, c => c.Id == courseToDelete.Id);
+        }
+
+        [Fact]
+        public async Task Full_Workflow_GetAll_With_Different_Categories()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            // Act - Create courses with different categories
+            await service.CreateAsync(CreateTestCourseDto("PRG101", category: "Information Technology"));
+            await service.CreateAsync(CreateTestCourseDto("BIZ101", "Business Course", category: "Business"));
+            await service.CreateAsync(CreateTestCourseDto("GD101", "Design Course", category: "Graphic Design"));
+
+            var result = await service.GetAllAsync();
+
+            // Assert
+            Assert.Equal(3, result.Count());
+            Assert.Contains(result, c => c.Category == "Information Technology");
+            Assert.Contains(result, c => c.Category == "Business");
+            Assert.Contains(result, c => c.Category == "Graphic Design");
+        }
+
+        #endregion
+
+        #region Edge Case Tests
+
+        [Fact]
+        public async Task GetAllAsync_With_Mixed_Faculty_Assignments()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var facultyRepo = new MockFacultyRepository();
+
+            var faculty1 = CreateTestFaculty(1, "Th?y Quang");
+            var faculty2 = CreateTestFaculty(2, "Cô Linh");
+            await facultyRepo.AddAsync(faculty1);
+            await facultyRepo.AddAsync(faculty2);
+
+            await courseRepo.AddAsync(CreateTestCourse(1, "PRG101", facultyId: 1));
+            await courseRepo.AddAsync(CreateTestCourse(2, "PRG102", facultyId: 2));
+            await courseRepo.AddAsync(CreateTestCourse(3, "MOB101", facultyId: null)); // No faculty
+
+            var service = CreateCourseService(courseRepo, facultyRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+
+            // Assert
+            Assert.Equal(3, result.Count());
+            Assert.Contains(result, c => c.Lecturer == "Th?y Quang");
+            Assert.Contains(result, c => c.Lecturer == "Cô Linh");
+            Assert.Contains(result, c => c.Lecturer == "TBA");
+        }
+
+        [Fact]
+        public async Task CreateAsync_With_Zero_Credits()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+            var courseDto = CreateTestCourseDto(credits: 0);
+
+            // Act
+            var result = await service.CreateAsync(courseDto);
+
+            // Assert
+            var courses = await courseRepo.GetAllAsync();
+            Assert.NotEmpty(courses);
+            Assert.Equal(0, courses.First().Credits);
+        }
+
+        [Fact]
+        public async Task CreateAsync_With_Large_Credits()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+            var courseDto = CreateTestCourseDto(credits: 12);
+
+            // Act
+            var result = await service.CreateAsync(courseDto);
+
+            // Assert
+            var courses = await courseRepo.GetAllAsync();
+            Assert.Equal(12, courses.First().Credits);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_With_Empty_Strings()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            var course = CreateTestCourse(1, "PRG101", "Programming 1");
+            await courseRepo.AddAsync(course);
+
+            var updateDto = new CourseDto
+            {
+                CourseCode = "",
+                CourseName = "",
+                Credits = 3,
+                Category = "",
+                DayOfWeek = "Monday",
+                TimeSlot = 1,
+                Room = "",
+                ClassDate = DateTime.Now,
+                IsActive = true
+            };
+
+            // Act
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert
+            var updated = await courseRepo.GetByIdAsync(1);
+            Assert.Equal("", updated.CourseCode);
+            Assert.Equal("", updated.CourseName);
+        }
+
+        [Fact]
+        public async Task IsCourseCodeExistsAsync_With_Multiple_Similar_Codes()
+        {
+            // Arrange
+            var courseRepo = new MockCourseRepository();
+            var service = CreateCourseService(courseRepo);
+
+            await courseRepo.AddAsync(CreateTestCourse(1, "PRG101"));
+            await courseRepo.AddAsync(CreateTestCourse(2, "PRG102"));
+            await courseRepo.AddAsync(CreateTestCourse(3, "PRG103"));
+
+            // Act
+            var exists1 = await service.IsCourseCodeExistsAsync("PRG101");
+            var exists2 = await service.IsCourseCodeExistsAsync("PRG102");
+            var exists3 = await service.IsCourseCodeExistsAsync("PRG104");
+
+            // Assert
+            Assert.True(exists1);
+            Assert.True(exists2);
+            Assert.False(exists3);
+        }
+
+        #endregion
+    }
+}

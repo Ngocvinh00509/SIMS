@@ -1,0 +1,383 @@
+﻿@page
+@model SIMS.Api.Pages.ScheduleManagerModel
+@{ 
+    Layout = null; 
+    var role = HttpContext.Session.GetString("Role"); 
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Schedule Manager - SIMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <style>
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); font-family: 'Segoe UI', sans-serif; display: flex; min-height: 100vh; }
+        .sidebar { width: 260px; background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%); box-shadow: 2px 0 15px rgba(0,0,0,0.15); position: fixed; left: 0; top: 0; height: 100vh; overflow-y: auto; z-index: 1000; transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .sidebar.collapsed { width: 80px; }
+        .sidebar-header { padding: 25px 15px; border-bottom: 2px solid #87CEFF; display: flex; align-items: center; justify-content: space-between; }
+        .sidebar-brand { font-weight: 800; color: #87CEFF; font-size: 18px; white-space: nowrap; overflow: hidden; letter-spacing: 0.5px; }
+        .sidebar.collapsed .sidebar-brand { display: none; }
+        .sidebar-menu { list-style: none; padding: 15px 0; margin: 0; }
+        .sidebar-item { margin: 5px 0; }
+        .sidebar-link { display: flex; align-items: center; padding: 12px 15px; color: #cfd9e3; text-decoration: none; border-left: 3px solid transparent; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer; font-weight: 500; }
+        .sidebar-link:hover, .sidebar-link.active { background: rgba(135, 206, 255, 0.15); color: #87CEFF; border-left-color: #87CEFF; }
+        .sidebar-icon { width: 25px; text-align: center; }
+        .sidebar-text { margin-left: 15px; white-space: nowrap; overflow: hidden; }
+        .sidebar.collapsed .sidebar-text { display: none; }
+        .sidebar-submenu { display: none; list-style: none; padding-left: 0; margin: 0; background: rgba(0,0,0,0.2); }
+        .sidebar-submenu.show { display: block; }
+        .sidebar-submenu .sidebar-link { padding-left: 45px; font-size: 0.9rem; }
+        .sidebar-toggle { background: none; border: none; color: #87CEFF; cursor: pointer; font-size: 18px; transition: 0.3s; }
+        .sidebar-toggle:hover { transform: scale(1.1); }
+        .sidebar-logout { border-top: 1px solid rgba(135, 206, 255, 0.2); padding: 15px; margin-top: auto; }
+        main { margin-left: 260px; width: calc(100% - 260px); transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px 0; }
+        main.expanded { margin-left: 80px; width: calc(100% - 80px); }
+        .navbar { background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.1); padding: 1rem 0; }
+        .navbar-brand { font-weight: 800; letter-spacing: 1px; color: #87CEFF !important; }
+        
+        .page-header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 30px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 10px 40px rgba(30, 60, 114, 0.2); }
+        .page-header h3 { font-weight: 800; letter-spacing: 0.5px; margin-bottom: 0; }
+        
+        .main-card { background: white; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .table-wrapper { padding: 0; }
+        .table thead { background: linear-gradient(135deg, #f0f4f8 0%, #e6ebf5 100%); }
+        .table thead th { font-weight: 700; color: #1e3c72; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; border: none; padding: 18px; }
+        .table tbody tr { border-bottom: 1px solid #f0f0f0; transition: all 0.3s; }
+        .table tbody tr:hover { background: #f8f9fa; box-shadow: inset 0 0 10px rgba(0,0,0,0.02); }
+        .table tbody td { padding: 16px 18px; vertical-align: middle; }
+        
+        .btn-new { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; border: none; border-radius: 10px; padding: 10px 20px; font-weight: 600; transition: all 0.3s; }
+        .btn-new:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(30, 60, 114, 0.3); color: white; }
+        
+        .modal-header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; border: none; }
+        .modal-header .btn-close { filter: brightness(0) invert(1); }
+        .form-label { font-weight: 600; color: #1e3c72; margin-bottom: 8px; }
+        .form-control, .form-select { border-radius: 10px; border: 1.5px solid #e0e0e0; padding: 12px; transition: all 0.3s; }
+        .form-control:focus, .form-select:focus { border-color: #87CEFF; box-shadow: 0 0 15px rgba(135, 206, 255, 0.2); }
+    </style>
+</head>
+<body>
+    @await Html.PartialAsync("_Sidebar")
+
+    <main>
+    <nav class="navbar navbar-expand-lg navbar-light mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="/Index">
+                <div style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+                    <div style="background: linear-gradient(135deg, #87CEFF 0%, #87CEFF 100%); border-radius: 8px; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(135, 206, 255, 0.3);">
+                        <i class="fas fa-graduation-cap" style="font-size: 18px; color: white;"></i>
+                    </div>
+                    <span style="color: #333; font-weight: 800; font-size: 1rem; letter-spacing: 1px;">SIMS</span>
+                </div>
+            </a>
+            <div class="d-flex ms-auto align-items-center">
+                <a href="/Index" class="btn btn-primary shadow-sm rounded-pill px-4">
+                    <i class="fas fa-home me-2"></i> Home
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4">
+        <div class="page-header">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h3><i class="fas fa-calendar-alt me-2"></i>@(role == "Admin" ? "Schedule Management" : "My Teaching Schedule")</h3>
+                </div>
+                <div class="col-md-6 text-end">
+                    @if (role == "Admin") 
+                    {
+                        <button class="btn btn-new" onclick="openCreateModal()">
+                            <i class="fas fa-plus me-2"></i> New Schedule
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card main-card">
+            <div class="table-wrapper">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-list me-1"></i> Class Code</th>
+                                <th><i class="fas fa-book me-1"></i> Course Name</th>
+                                <th><i class="fas fa-user-tie me-1"></i> Lecturer</th>
+                                <th><i class="fas fa-calendar-day me-1"></i> Day</th>
+                                <th><i class="fas fa-clock me-1"></i> Time Slot</th>
+                                <th><i class="fas fa-door-open me-1"></i> Room</th>
+                                <th><i class="fas fa-calendar me-1"></i> Start Date</th>
+                                <th style="text-align: center;"><i class="fas fa-cogs me-1"></i> Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Classes.Count == 0)
+                            {
+                                <tr><td colspan="8" class="text-center py-5 text-muted"><i class="fas fa-inbox me-2"></i>No schedules found.</td></tr>
+                            }
+                            else
+                            {
+                                @foreach(var c in Model.Classes) {
+                                    <tr>
+                                        <td><span style="font-weight: 700; color: #1e3c72;">@c.ClassCode</span></td>
+                                        <td>
+                                            <span style="font-weight: 600; color: #333;">@c.CourseName</span>
+                                            <div style="font-size: 0.85rem; color: #999; margin-top: 3px;">@c.CourseCode</div>
+                                        </td>
+                                        <td style="font-weight: 700; color: #555;">@c.LecturerName</td>
+                                        <td><span style="background: linear-gradient(135deg, rgba(135, 206, 255, 0.15), rgba(94, 179, 230, 0.15)); color: #1e5a96; padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 700; border: 1px solid rgba(135, 206, 255, 0.3); display: inline-block;">@c.DayOfWeek</span></td>
+                                        <td>
+                                            <div style="font-weight: 700; color: #1e3c72;">Slot @c.TimeSlot</div>
+                                            <small style="color: #999;">@c.TimeText</small>
+                                        </td>
+                                        <td><span style="font-weight: 700; color: #ff6b6b;">@c.Room</span></td>
+                                        <td>@(c.ClassDate.HasValue ? c.ClassDate.Value.ToString("dd/MM/yyyy") : "—")</td>
+                                        <td style="text-align: center;">
+                                            @if (role == "Admin") {
+                                                <button class="btn btn-sm me-2" onclick="openEditModal(@c.Id)" style="background: linear-gradient(135deg, #87CEFF 0%, #5eb3e6 100%); color: white; border: none; border-radius: 8px; width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center;"><i class="fas fa-pen"></i></button>
+                                            } else {
+                                                <span style="color: #999; font-size: 0.85rem;"><i class="fas fa-eye me-1"></i>View Only</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="scheduleModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Manage Schedule</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="cId">
+                    
+                    <div class="mb-3" id="divCourseSelect">
+                        <label class="form-label">Course</label>
+                        <select class="form-select" id="cCourseId">
+                            <option value="">-- Select Course --</option>
+                            @foreach(var course in Model.CoursesList) {
+                                <option value="@course.Id">@course.CourseCode - @course.CourseName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3" id="divClassCode">
+                        <label class="form-label">Class Code</label>
+                        <input type="text" class="form-control" id="cClassCode" placeholder="e.g. SE1701">
+                    </div>
+
+                    <div class="mb-3" id="divClassNameDisplay" style="display:none;">
+                        <label class="form-label">Class</label>
+                        <input type="text" class="form-control" id="cClassNameDisplay" disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Assign Lecturer</label>
+                        <select class="form-select" id="cLecturer">
+                            <option value="">-- Select Lecturer --</option>
+                            @foreach(var f in Model.Faculties) {
+                                <option value="@f.Id">@f.FullName (@f.StaffNumber)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Day</label>
+                            <select class="form-select" id="cDay">
+                                <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+                                <option>Thursday</option><option>Friday</option><option>Saturday</option>
+                            </select>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <label class="form-label">Slot</label>
+                            <select class="form-select" id="cSlot">
+                                <option value="1">Slot 1 (7:00 - 9:30)</option>
+                                <option value="2">Slot 2 (10:00 - 12:30)</option>
+                                <option value="3">Slot 3 (13:00 - 15:30)</option>
+                                <option value="4">Slot 4 (16:00 - 18:30)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Room</label>
+                        <input type="text" class="form-control" id="cRoom" placeholder="e.g. B101">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Start Date</label>
+                        <input type="text" class="form-control bg-white" id="cDate" placeholder="Select specific date...">
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-primary" onclick="saveSchedule()" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); border: none;"><i class="fas fa-save me-1"></i> Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // API Classes (vì chúng ta đang quản lý theo Lớp)
+        const API_URL = '/api/Classes'; 
+        let datePicker;
+        
+        document.addEventListener('DOMContentLoaded', () => { 
+            datePicker = flatpickr("#cDate", { dateFormat: "Y-m-d" }); 
+        });
+
+        const modal = new bootstrap.Modal(document.getElementById('scheduleModal'));
+
+        function openCreateModal() {
+            document.getElementById('cId').value = '';
+            document.getElementById('divCourseSelect').style.display = 'block';
+            document.getElementById('divClassCode').style.display = 'block';
+            document.getElementById('divClassNameDisplay').style.display = 'none';
+            
+            // Reset
+            document.getElementById('cCourseId').value = "";
+            document.getElementById('cClassCode').value = "";
+            document.getElementById('cLecturer').value = "";
+            document.getElementById('cRoom').value = "";
+            datePicker.clear(); 
+            
+            document.getElementById('modalTitle').innerText = "Create New Schedule";
+            modal.show();
+        }
+
+        async function openEditModal(id) {
+            const res = await fetch(`${API_URL}/${id}`);
+            const d = await res.json();
+            
+            document.getElementById('cId').value = d.id;
+            
+            document.getElementById('divCourseSelect').style.display = 'none';
+            document.getElementById('divClassCode').style.display = 'none';
+            document.getElementById('divClassNameDisplay').style.display = 'block';
+            document.getElementById('cClassNameDisplay').value = `${d.classCode} - ${d.courseName}`;
+
+            // Fill data
+            document.getElementById('cLecturer').value = d.facultyId || "";
+            document.getElementById('cDay').value = d.dayOfWeek;
+            document.getElementById('cSlot').value = d.timeSlot;
+            document.getElementById('cRoom').value = d.room;
+
+            // Load ngày
+            if(d.classDate) datePicker.setDate(d.classDate.split('T')[0]); 
+            else datePicker.clear();
+
+            document.getElementById('modalTitle').innerText = "Edit Schedule";
+            modal.show();
+        }
+
+        async function saveSchedule() {
+            const id = document.getElementById('cId').value;
+            const isNew = !id;
+            
+            let payload = {
+                dayOfWeek: document.getElementById('cDay').value,
+                timeSlot: parseInt(document.getElementById('cSlot').value),
+                room: document.getElementById('cRoom').value,
+                facultyId: document.getElementById('cLecturer').value ? parseInt(document.getElementById('cLecturer').value) : null,
+                
+                // Lưu ngày học
+                classDate: document.getElementById('cDate').value || null,
+                
+                isActive: true
+            };
+
+            if (isNew) {
+                const courseId = document.getElementById('cCourseId').value;
+                const classCode = document.getElementById('cClassCode').value;
+                
+                if (!courseId || !classCode) {
+                    Swal.fire('Warning', 'Please select Course and enter Class Code.', 'warning');
+                    return;
+                }
+                
+                payload.id = 0;
+                payload.courseId = parseInt(courseId);
+                payload.classCode = classCode;
+                payload.className = classCode; // Tạm dùng Code làm tên
+                payload.maxStudents = 30;
+                payload.year = new Date().getFullYear();
+                payload.semester = "Spring";
+            } else {
+                // Nếu sửa, lấy lại data cũ để giữ nguyên các trường khác
+                const currentData = await (await fetch(`${API_URL}/${id}`)).json();
+                payload = { ...currentData, ...payload };
+            }
+
+            const method = isNew ? 'POST' : 'PUT';
+            const url = isNew ? API_URL : `${API_URL}/${id}`;
+
+            try {
+                const res = await fetch(url, {
+                    method: method,
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload)
+                });
+
+                if(res.ok) { 
+                    modal.hide(); 
+                    Swal.fire('Saved', 'Schedule saved successfully!', 'success').then(()=>location.reload()); 
+                } else {
+                    Swal.fire('Error', 'Failed to save.', 'error');
+                }
+            } catch (err) {
+                Swal.fire('Error', 'System error.', 'error');
+            }
+        }
+
+        document.querySelectorAll('.sidebar-submenu-toggle').forEach(item => {
+            item.addEventListener('click', () => {
+                const submenu = item.nextElementSibling;
+                if(submenu && submenu.classList.contains('sidebar-submenu')) {
+                    submenu.classList.toggle('show');
+                    item.querySelector('.fa-chevron-down')?.classList.toggle('fa-rotate-180');
+                }
+            });
+        });
+
+        const sidebarToggle = document.querySelector('.sidebar-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        const main = document.querySelector('main');
+        
+        if(localStorage.getItem('sidebarCollapsed') === 'true') {
+            sidebar.classList.add('collapsed');
+            main.classList.add('expanded');
+        }
+
+        sidebarToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('collapsed');
+            main.classList.toggle('expanded');
+            localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+        });
+
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.sidebar-link').forEach(link => {
+            const href = link.getAttribute('href');
+            if(href && currentPath.includes(href)) {
+                link.classList.add('active');
+            }
+        });
+    </script>
+    </main>
+</body>
+</html>

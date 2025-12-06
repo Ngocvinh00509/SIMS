@@ -1,0 +1,143 @@
+﻿@page
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - SIMS System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', sans-serif; }
+        .register-card { background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); padding: 45px; width: 100%; max-width: 520px; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s; }
+        .register-card:hover { transform: translateY(-8px); box-shadow: 0 30px 80px rgba(0,0,0,0.35); }
+        .brand-logo { text-align: center; margin-bottom: 30px; }
+        .brand-logo-icon { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); border-radius: 15px; width: 90px; height: 90px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 10px 30px rgba(30, 60, 114, 0.3); }
+        .brand-logo-icon i { font-size: 45px; color: white; }
+        .brand-logo h3 { font-size: 1.8rem; font-weight: 900; color: #1e3c72; margin-bottom: 5px; letter-spacing: 1px; }
+        .brand-logo p { color: #666; font-size: 0.95rem; margin-bottom: 0; }
+        .form-floating { margin-bottom: 18px; }
+        .form-floating label { color: #1e3c72; font-weight: 600; font-size: 0.9rem; }
+        .form-control { border: 2px solid #e6ebf5; border-radius: 10px; padding: 12px 15px; font-size: 1rem; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .form-control:focus { border-color: #87CEFF; box-shadow: 0 0 0 0.3rem rgba(135, 206, 255, 0.2); background-color: #f9fbfc; }
+        .btn-register { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); border: none; color: white; font-weight: 800; padding: 14px; border-radius: 10px; width: 100%; margin-top: 10px; transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-size: 1rem; letter-spacing: 1px; box-shadow: 0 6px 15px rgba(30, 60, 114, 0.2); }
+        .btn-register:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(30, 60, 114, 0.3); opacity: 1; color: white; }
+        .link-login { color: #87CEFF; text-decoration: none; font-weight: 700; }
+        .link-login:hover { color: #1e3c72; }
+        .login-text { color: #666; font-size: 0.95rem; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="register-card">
+        <div class="brand-logo">
+            <div class="brand-logo-icon">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h3><i class="fas fa-edit me-2"></i>Create Account</h3>
+            <p>Activate your student account</p>
+        </div>
+        <form id="registerForm" onsubmit="handleRegister(event)">
+            <div class="form-floating">
+                <input type="text" class="form-control" id="studentId" placeholder="Student ID" required>
+                <label for="studentId"><i class="fas fa-id-card me-2"></i>Student ID</label>
+            </div>
+
+            <div class="form-floating">
+                <input type="text" class="form-control" id="fullName" placeholder="Full Name" required>
+                <label for="fullName"><i class="fas fa-signature me-2"></i>Full Name</label>
+            </div>
+            
+            <div class="form-floating">
+                <input type="email" class="form-control" id="email" placeholder="Email" required>
+                <label for="email"><i class="fas fa-envelope me-2"></i>Email Address</label>
+            </div>
+
+            <div class="form-floating">
+                <input type="password" class="form-control" id="password" placeholder="Password" required>
+                <label for="password"><i class="fas fa-lock me-2"></i>Create Password</label>
+            </div>
+
+            <div class="form-floating">
+                <input type="password" class="form-control" id="confirmPassword" placeholder="Confirm Password" required>
+                <label for="confirmPassword"><i class="fas fa-check-circle me-2"></i>Confirm Password</label>
+            </div>
+
+            <button type="submit" class="btn btn-register"><i class="fas fa-rocket me-2"></i>Register Now</button>
+        </form>
+        <div class="login-text text-center">
+            Already have an account? <a href="/Login" class="link-login">Sign in here</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        async function handleRegister(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('studentId').value.trim();
+            const fullName = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            const confirmPass = document.getElementById('confirmPassword').value;
+            
+            if (pass !== confirmPass) { Swal.fire('Error', 'Passwords do not match!', 'error'); return; }
+            if (pass.length < 6) { Swal.fire('Error', 'Password must be at least 6 characters!', 'warning'); return; }
+
+            let usersDB = JSON.parse(localStorage.getItem('usersDB')) || [];
+            if (usersDB.find(u => u.username.toLowerCase() === studentId.toLowerCase())) {
+                Swal.fire('Error', 'This Student ID is already registered!', 'error');
+                return;
+            }
+
+            const newUserAuth = { username: studentId, password: pass, role: 'Student', email: email };
+            usersDB.push(newUserAuth);
+            localStorage.setItem('usersDB', JSON.stringify(usersDB));
+
+           // ... (Code cũ) ...
+            try {
+                const checkRes = await fetch(`/api/Students/by-number/${studentId}`);
+                if(!checkRes.ok) {
+                    const payload = { 
+                        studentNumber: studentId, 
+                        fullName: fullName, 
+                        email: email, 
+                        password: pass, // <--- QUAN TRỌNG: Gửi password về API
+                        gpa: 0 
+                    };
+                    
+                    await fetch('/api/Students', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify(payload)
+                    });
+                }
+                // ... (Phần hiển thị Success giữ nguyên) ...
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Registration Successful!',
+                    text: `Account created. Please Login.`,
+                    timer: 2000,
+                    showConfirmButton: false
+                }).then(() => {
+                    window.location.href = '/Login'; // Chuyển về Razor Page Login
+                });
+            } catch (err) {
+                console.error("API Error", err);
+                 Swal.fire({
+                    icon: 'success',
+                    title: 'Registration Successful!',
+                    text: `Account created (Offline mode). Please Login.`,
+                    timer: 2000,
+                    showConfirmButton: false
+                }).then(() => {
+                    window.location.href = '/Login';
+                });
+            }
+        }
+    </script>
+</body>
+</html>

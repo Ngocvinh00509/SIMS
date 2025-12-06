@@ -1,0 +1,383 @@
+@{
+    var role = ViewContext.HttpContext.Session.GetString("Role");
+    var username = ViewContext.HttpContext.Session.GetString("Username");
+}
+
+<!-- SIDEBAR NAVIGATION -->
+<div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="background: white; border-radius: 6px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+                <i class="fas fa-graduation-cap" style="font-size: 16px; color: #87CEFF;"></i>
+            </div>
+            <h3 style="margin: 0; font-size: 1.3rem;">SIMS</h3>
+        </div>
+        <button class="toggle-btn" onclick="toggleSidebar()"><i class="fas fa-chevron-left"></i></button>
+    </div>
+    
+    <ul class="nav-menu" id="navMenu">
+        <!-- Dashboard -->
+        <li class="nav-item">
+            <a href="/" class="nav-link" data-page="dashboard">
+                <i class="nav-icon fas fa-chart-line"></i>
+                <span class="nav-text">Dashboard</span>
+            </a>
+        </li>
+
+        <!-- Management (cho Admin) -->
+        @if (role == "Admin")
+        {
+            <li class="nav-item">
+                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="nav-icon fas fa-cog"></i>
+                    <span class="nav-text">Management</span>
+                    <i class="fas fa-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a href="/Students" class="submenu-link"><i class="fas fa-user-graduate me-2"></i>Students</a></li>
+                    <li class="submenu-item"><a href="/Faculties" class="submenu-link"><i class="fas fa-chalkboard-teacher me-2"></i>Faculties</a></li>
+                    <li class="submenu-item"><a href="/Courses" class="submenu-link"><i class="fas fa-book me-2"></i>Courses</a></li>
+                    <li class="submenu-item"><a href="/Classes" class="submenu-link"><i class="fas fa-chalkboard me-2"></i>Classes</a></li>
+                    <li class="submenu-item"><a href="/Rooms" class="submenu-link"><i class="fas fa-door-open me-2"></i>Rooms</a></li>
+                </ul>
+            </li>
+
+            <li class="nav-item">
+                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="nav-icon fas fa-tasks"></i>
+                    <span class="nav-text">Operations</span>
+                    <i class="fas fa-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a href="/Enrollments" class="submenu-link"><i class="fas fa-user-plus me-2"></i>Enrollments</a></li>
+                    <li class="submenu-item"><a href="/Grades" class="submenu-link"><i class="fas fa-marker me-2"></i>Grades</a></li>
+                    <li class="submenu-item"><a href="/ScheduleManager" class="submenu-link"><i class="far fa-calendar-alt me-2"></i>Schedule</a></li>
+                    <li class="submenu-item"><a href="/AttendanceManager" class="submenu-link"><i class="fas fa-user-check me-2"></i>Attendance</a></li>
+                </ul>
+            </li>
+
+            <li class="nav-item">
+                <a href="/Import" class="nav-link">
+                    <i class="nav-icon fas fa-upload"></i>
+                    <span class="nav-text">Import Data</span>
+                </a>
+            </li>
+        }
+
+        <!-- Faculty Admin Menu -->
+        @if (role == "FacultyAdmin")
+        {
+            <li class="nav-item">
+                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="nav-icon fas fa-graduation-cap"></i>
+                    <span class="nav-text">Students</span>
+                    <i class="fas fa-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a href="/Students" class="submenu-link"><i class="fas fa-list me-2"></i>List Students</a></li>
+                    <li class="submenu-item"><a href="/Enrollments" class="submenu-link"><i class="fas fa-user-plus me-2"></i>Enrollments</a></li>
+                </ul>
+            </li>
+
+            <li class="nav-item">
+                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="nav-icon fas fa-book-open"></i>
+                    <span class="nav-text">Academic</span>
+                    <i class="fas fa-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a href="/Courses" class="submenu-link"><i class="fas fa-book me-2"></i>Courses</a></li>
+                    <li class="submenu-item"><a href="/Classes" class="submenu-link"><i class="fas fa-chalkboard me-2"></i>Classes</a></li>
+                </ul>
+            </li>
+
+            <li class="nav-item">
+                <a href="javascript:void(0)" class="nav-link" onclick="toggleSubmenu(this)">
+                    <i class="nav-icon fas fa-tasks"></i>
+                    <span class="nav-text">Tracking</span>
+                    <i class="fas fa-chevron-down ms-auto"></i>
+                </a>
+                <ul class="submenu">
+                    <li class="submenu-item"><a href="/Grades" class="submenu-link"><i class="fas fa-marker me-2"></i>Grades</a></li>
+                    <li class="submenu-item"><a href="/AttendanceManager" class="submenu-link"><i class="fas fa-user-check me-2"></i>Attendance</a></li>
+                    <li class="submenu-item"><a href="/ScheduleManager" class="submenu-link"><i class="far fa-calendar-alt me-2"></i>Schedule</a></li>
+                </ul>
+            </li>
+        }
+
+        <!-- Faculty (Lecturer) Menu -->
+        @if (role == "Faculty")
+        {
+            <li class="nav-item">
+                <a href="/MyClasses" class="nav-link">
+                    <i class="nav-icon fas fa-chalkboard-user"></i>
+                    <span class="nav-text">My Classes</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="/MyGrades" class="nav-link">
+                    <i class="nav-icon fas fa-marker"></i>
+                    <span class="nav-text">Grades</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="/Schedule" class="nav-link">
+                    <i class="nav-icon far fa-calendar-alt"></i>
+                    <span class="nav-text">Schedule</span>
+                </a>
+            </li>
+        }
+
+        <!-- Student Menu -->
+        @if (role == "Student")
+        {
+            <li class="nav-item">
+                <a href="/MyClasses" class="nav-link">
+                    <i class="nav-icon fas fa-book"></i>
+                    <span class="nav-text">My Classes</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="/MyGrades" class="nav-link">
+                    <i class="nav-icon fas fa-chart-bar"></i>
+                    <span class="nav-text">My Grades</span>
+                </a>
+            </li>
+
+            <li class="nav-item">
+                <a href="/Schedule" class="nav-link">
+                    <i class="nav-icon far fa-calendar-alt"></i>
+                    <span class="nav-text">Schedule</span>
+                </a>
+            </li>
+        }
+
+        <!-- Profile & Settings (cho tất cả) -->
+        <div style="border-top: 1px solid rgba(255,255,255,0.2); margin: 20px 0;"></div>
+        
+        <li class="nav-item">
+            <a href="/Profile" class="nav-link">
+                <i class="nav-icon fas fa-user-circle"></i>
+                <span class="nav-text">Profile</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a href="javascript:void(0)" class="nav-link" onclick="logout()" style="border-left-color: #dc3545 !important;">
+                <i class="nav-icon fas fa-door-open"></i>
+                <span class="nav-text">Logout</span>
+            </a>
+        </li>
+    </ul>
+</div>
+
+<style>
+    /* Sidebar */
+    .sidebar {
+        width: 260px;
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        min-height: 100vh;
+        padding: 20px 0;
+        position: fixed;
+        left: 0;
+        top: 0;
+        box-shadow: 4px 0 15px rgba(30, 60, 114, 0.3);
+        overflow-y: auto;
+        transition: all 0.3s ease;
+        z-index: 1000;
+    }
+    
+    .sidebar.collapsed {
+        width: 80px;
+    }
+    
+    .sidebar-header {
+        padding: 20px;
+        color: white;
+        text-align: center;
+        border-bottom: 2px solid rgba(135, 206, 255, 0.3);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .sidebar-header h3 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    .sidebar-header.collapsed h3 {
+        display: none;
+    }
+    
+    .toggle-btn {
+        background: none;
+        border: none;
+        color: white;
+        cursor: pointer;
+        font-size: 1.3rem;
+        transition: transform 0.3s;
+    }
+    
+    .toggle-btn:hover {
+        transform: rotate(180deg);
+    }
+    
+    .nav-menu {
+        list-style: none;
+        padding: 20px 0;
+    }
+    
+    .nav-item {
+        margin: 5px 0;
+    }
+    
+    .nav-link {
+        display: flex;
+        align-items: center;
+        padding: 15px 20px;
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+        cursor: pointer;
+    }
+    
+    .nav-link:hover {
+        color: white;
+        background-color: rgba(135, 206, 255, 0.2);
+        border-left-color: #87CEFF;
+    }
+    
+    .nav-link.active {
+        color: white;
+        background-color: rgba(135, 206, 255, 0.15);
+        border-left-color: #87CEFF;
+        font-weight: 600;
+    }
+    
+    .nav-icon {
+        font-size: 1.3rem;
+        min-width: 40px;
+        text-align: center;
+    }
+    
+    .nav-text {
+        margin-left: 15px;
+        font-size: 0.95rem;
+        white-space: nowrap;
+    }
+    
+    .sidebar.collapsed .nav-text {
+        display: none;
+    }
+    
+    .sidebar.collapsed .nav-link {
+        padding: 15px;
+        justify-content: center;
+    }
+    
+    .submenu {
+        display: none;
+        list-style: none;
+        padding: 0;
+        background-color: rgba(135, 206, 255, 0.1);
+    }
+    
+    .submenu.show {
+        display: block;
+    }
+    
+    .submenu-item {
+        margin: 0;
+    }
+    
+    .submenu-link {
+        display: flex;
+        align-items: center;
+        padding: 12px 20px;
+        padding-left: 60px;
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+        font-size: 0.9rem;
+    }
+    
+    .submenu-link:hover {
+        color: white;
+        border-left-color: #87CEFF;
+        background-color: rgba(135, 206, 255, 0.1);
+    }
+    
+    .submenu-link.active {
+        color: white;
+        border-left-color: #87CEFF;
+        font-weight: 600;
+    }
+    
+    .sidebar.collapsed .submenu-link {
+        padding-left: 20px;
+    }
+</style>
+
+<script>
+    function toggleSidebar() {
+        const sidebar = document.getElementById('sidebar');
+        sidebar.classList.toggle('collapsed');
+        localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+    }
+
+    function toggleSubmenu(element) {
+        const submenu = element.nextElementSibling;
+        submenu.classList.toggle('show');
+        
+        const chevron = element.querySelector('.fa-chevron-down');
+        if (chevron) {
+            chevron.style.transform = submenu.classList.contains('show') ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+    }
+
+    function logout() {
+        if (confirm('Are you sure you want to logout?')) {
+            localStorage.removeItem('currentUser');
+            window.location.href = '/Login?handler=Logout';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Restore sidebar state
+        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+            document.getElementById('sidebar').classList.add('collapsed');
+        }
+
+        // Set active nav link
+        const currentPath = window.location.pathname.toLowerCase();
+        const navLinks = document.querySelectorAll('.nav-link');
+        
+        navLinks.forEach(link => {
+            const href = link.getAttribute('href');
+            if (href && href !== 'javascript:void(0)') {
+                if (currentPath === '/' && href === '/') {
+                    link.classList.add('active');
+                } else if (currentPath.includes(href.toLowerCase())) {
+                    link.classList.add('active');
+                    
+                    const submenu = link.closest('.submenu');
+                    if (submenu) {
+                        submenu.classList.add('show');
+                        const parentLink = submenu.previousElementSibling;
+                        const chevron = parentLink.querySelector('.fa-chevron-down');
+                        if (chevron) {
+                            chevron.style.transform = 'rotate(180deg)';
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>

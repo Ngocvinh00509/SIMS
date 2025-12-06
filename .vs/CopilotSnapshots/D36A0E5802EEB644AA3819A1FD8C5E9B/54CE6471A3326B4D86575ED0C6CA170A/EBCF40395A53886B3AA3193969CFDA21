@@ -1,0 +1,676 @@
+﻿using SIMS.Core.Entities;
+using SIMS.Core.Interfaces;
+using SIMS.Services.DTOs;
+using SIMS.Services.Interfaces;
+using SIMS.Services.Services;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Xunit;
+
+// Sử dụng alias để tránh trùng tên
+using EnrollmentEntity = SIMS.Core.Entities.Enrollment;
+
+namespace SIMS.Tests
+{
+    /// <summary>
+    /// Mock Student Repository for testing
+    /// </summary>
+    public class MockStudentRepository : IStudentRepository
+    {
+        private readonly List<Student> _students = new List<Student>();
+        private int _nextId = 1;
+
+        public Task AddAsync(Student entity)
+        {
+            if (entity.Id == 0)
+                entity.Id = _nextId++;
+            
+            _students.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<Student>> GetAllAsync() => Task.FromResult((IEnumerable<Student>)_students);
+
+        public Task<Student?> GetByIdAsync(int id) => Task.FromResult(_students.FirstOrDefault(s => s.Id == id));
+
+        public Task<Student?> GetByStudentNumberAsync(string studentNumber)
+            => Task.FromResult(_students.FirstOrDefault(s => s.StudentNumber == studentNumber));
+
+        public void Remove(Student entity) => _students.Remove(entity);
+        public void Update(Student entity) { }
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Mock Enrollment Repository for testing
+    /// </summary>
+    public class MockEnrollmentRepository : IRepository<EnrollmentEntity>
+    {
+        private readonly List<EnrollmentEntity> _enrollments = new List<EnrollmentEntity>();
+        private int _nextId = 1;
+
+        public Task AddAsync(EnrollmentEntity entity)
+        {
+            if (entity.Id == 0)
+                entity.Id = _nextId++;
+            
+            _enrollments.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<EnrollmentEntity>> GetAllAsync()
+            => Task.FromResult((IEnumerable<EnrollmentEntity>)_enrollments);
+
+        public Task<EnrollmentEntity?> GetByIdAsync(int id)
+            => Task.FromResult(_enrollments.FirstOrDefault(e => e.Id == id));
+
+        public void Remove(EnrollmentEntity entity) => _enrollments.Remove(entity);
+        public void Update(EnrollmentEntity entity) { }
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Comprehensive Unit Tests for StudentService class
+    /// </summary>
+    public class StudentServiceTests
+    {
+        #region Setup Helper Methods
+
+        private StudentService CreateStudentService(MockStudentRepository? studentRepo = null, MockEnrollmentRepository? enrollRepo = null)
+        {
+            studentRepo ??= new MockStudentRepository();
+            enrollRepo ??= new MockEnrollmentRepository();
+            return new StudentService(studentRepo, enrollRepo);
+        }
+
+        private Student CreateTestStudent(int id = 1, string studentNumber = "SV001", string fullName = "Nguyễn Văn A")
+        {
+            return new Student
+            {
+                Id = id,
+                StudentNumber = studentNumber,
+                FullName = fullName,
+                Email = $"{studentNumber}@email.com",
+                Password = "123456",
+                Role = "Student",
+                Department = "Information Technology",
+                PhoneNumber = "0901234567",
+                Address = "123 Nguyen Hue",
+                Gender = "Male",
+                DateOfBirth = new DateTime(2004, 5, 15),
+                EnrollmentDate = DateTime.Now,
+                ClassName = "SE1801",
+                AdvisorName = "Thay Quang",
+                IsActive = true
+            };
+        }
+
+        private StudentDto CreateTestStudentDto(string studentNumber = "SV001", string fullName = "Nguyễn Văn A")
+        {
+            return new StudentDto
+            {
+                StudentNumber = studentNumber,
+                FullName = fullName,
+                Email = $"{studentNumber}@email.com",
+                Password = "123456",
+                Department = "Information Technology",
+                PhoneNumber = "0901234567",
+                Address = "123 Nguyen Hue",
+                Gender = "Male",
+                DateOfBirth = new DateTime(2004, 5, 15),
+                EnrollmentDate = DateTime.Now,
+                ClassName = "SE1801",
+                AdvisorName = "Thay Quang",
+                IsActive = true
+            };
+        }
+
+        #endregion
+
+        #region GetAllAsync Tests
+
+        [Fact]
+        public async Task GetAllAsync_Should_Return_All_Students()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            await mockStudentRepo.AddAsync(CreateTestStudent(1, "SV001", "Student 1"));
+            await mockStudentRepo.AddAsync(CreateTestStudent(2, "SV002", "Student 2"));
+            await mockStudentRepo.AddAsync(CreateTestStudent(3, "SV003", "Student 3"));
+
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(3, result.Count());
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Return_Empty_List_When_No_Students()
+        {
+            // Arrange
+            var service = CreateStudentService();
+
+            // Act
+            var result = await service.GetAllAsync();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Empty(result);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Calculate_GPA_For_Each_Student()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            var student1 = CreateTestStudent(1, "SV001", "Student 1");
+            await mockStudentRepo.AddAsync(student1);
+
+            await mockEnrollRepo.AddAsync(new EnrollmentEntity { StudentId = 1, Grade = 8.0 });
+            await mockEnrollRepo.AddAsync(new EnrollmentEntity { StudentId = 1, Grade = 9.0 });
+
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+            var student = result.First();
+
+            // Assert
+            Assert.NotNull(student.GPA);
+            Assert.Equal(8.5, student.GPA.Value);
+        }
+
+        #endregion
+
+        #region GetByIdAsync Tests
+
+        [Fact]
+        public async Task GetByIdAsync_Should_Return_Student_When_Exists()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            var student = CreateTestStudent(1, "SV001", "Nguyễn Văn A");
+            await mockStudentRepo.AddAsync(student);
+
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            // Act
+            var result = await service.GetByIdAsync(1);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal("SV001", result.StudentNumber);
+            Assert.Equal("Nguyễn Văn A", result.FullName);
+        }
+
+        [Fact]
+        public async Task GetByIdAsync_Should_Return_Null_When_Student_Not_Found()
+        {
+            // Arrange
+            var service = CreateStudentService();
+
+            // Act
+            var result = await service.GetByIdAsync(999);
+
+            // Assert
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetByIdAsync_Should_Include_Student_Details()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            var student = CreateTestStudent();
+            await mockStudentRepo.AddAsync(student);
+
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            // Act
+            var result = await service.GetByIdAsync(1);
+
+            // Assert
+            Assert.Equal("Information Technology", result.Department);
+            Assert.Equal("0901234567", result.PhoneNumber);
+            Assert.Equal("Male", result.Gender);
+            Assert.Equal("SE1801", result.ClassName);
+        }
+
+        #endregion
+
+        #region GetByStudentNumberAsync Tests
+
+        [Fact]
+        public async Task GetByStudentNumberAsync_Should_Return_Student_When_Exists()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            var student = CreateTestStudent(1, "SV001", "Nguyễn Văn A");
+            await mockStudentRepo.AddAsync(student);
+
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            // Act
+            var result = await service.GetByStudentNumberAsync("SV001");
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal("Nguyễn Văn A", result.FullName);
+        }
+
+        [Fact]
+        public async Task GetByStudentNumberAsync_Should_Return_Null_When_Student_Not_Found()
+        {
+            // Arrange
+            var service = CreateStudentService();
+
+            // Act
+            var result = await service.GetByStudentNumberAsync("SV999");
+
+            // Assert
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetByStudentNumberAsync_Should_Be_Case_Sensitive()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            var student = CreateTestStudent(1, "SV001", "Nguyễn Văn A");
+            await mockStudentRepo.AddAsync(student);
+
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            // Act
+            var result = await service.GetByStudentNumberAsync("sv001");
+
+            // Assert
+            Assert.Null(result); // Should be case-sensitive
+        }
+
+        #endregion
+
+        #region CreateAsync Tests
+
+        [Fact]
+        public async Task CreateAsync_Should_Create_New_Student_With_Valid_Dto()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            var newStudent = CreateTestStudentDto("SV001", "Nguyễn Văn A");
+
+            // Act
+            var result = await service.CreateAsync(newStudent);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.Id > 0);
+            Assert.Equal("SV001", result.StudentNumber);
+            Assert.Equal("Nguyễn Văn A", result.FullName);
+        }
+
+        [Fact]
+        public async Task CreateAsync_Should_Auto_Generate_StudentNumber_When_Empty()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            var newStudent = CreateTestStudentDto();
+            newStudent.StudentNumber = ""; // Empty student number
+
+            // Act
+            var result = await service.CreateAsync(newStudent);
+
+            // Assert
+            Assert.NotNull(result.StudentNumber);
+            Assert.StartsWith("SV", result.StudentNumber);
+        }
+
+        [Fact]
+        public async Task CreateAsync_Should_Auto_Generate_StudentNumber_When_AUTO()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            var newStudent = CreateTestStudentDto();
+            newStudent.StudentNumber = "AUTO";
+
+            // Act
+            var result = await service.CreateAsync(newStudent);
+
+            // Assert
+            Assert.NotEqual("AUTO", result.StudentNumber);
+            Assert.StartsWith("SV", result.StudentNumber);
+        }
+
+        [Fact]
+        public async Task CreateAsync_Should_Set_Default_Password()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            var newStudent = CreateTestStudentDto();
+            newStudent.Password = null;
+
+            // Act
+            var result = await service.CreateAsync(newStudent);
+
+            // Assert
+            Assert.NotNull(result);
+            var savedStudent = await mockStudentRepo.GetByIdAsync(result.Id);
+            Assert.Equal("123456", savedStudent.Password);
+        }
+
+        [Fact]
+        public async Task CreateAsync_Should_Persist_All_Student_Details()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            var newStudent = CreateTestStudentDto();
+
+            // Act
+            var result = await service.CreateAsync(newStudent);
+
+            // Assert
+            var savedStudent = await mockStudentRepo.GetByIdAsync(result.Id);
+            Assert.Equal("Information Technology", savedStudent.Department);
+            Assert.Equal("0901234567", savedStudent.PhoneNumber);
+            Assert.Equal("Male", savedStudent.Gender);
+            Assert.Equal("SE1801", savedStudent.ClassName);
+            Assert.True(savedStudent.IsActive);
+        }
+
+        #endregion
+
+        #region UpdateAsync Tests
+
+        [Fact]
+        public async Task UpdateAsync_Should_Update_Student_When_Exists()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            var student = CreateTestStudent(1, "SV001", "Nguyễn Văn A");
+            await mockStudentRepo.AddAsync(student);
+
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            var updateDto = new StudentDto
+            {
+                FullName = "Nguyễn Văn B",
+                Email = "newname@email.com",
+                Department = "Business",
+                PhoneNumber = "0912345678",
+                Gender = "Female",
+                IsActive = true
+            };
+
+            // Act
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert
+            var updatedStudent = await mockStudentRepo.GetByIdAsync(1);
+            Assert.Equal("Nguyễn Văn B", updatedStudent.FullName);
+            Assert.Equal("newname@email.com", updatedStudent.Email);
+            Assert.Equal("Business", updatedStudent.Department);
+            Assert.Equal("0912345678", updatedStudent.PhoneNumber);
+            Assert.Equal("Female", updatedStudent.Gender);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Should_Not_Throw_When_Student_Not_Found()
+        {
+            // Arrange
+            var service = CreateStudentService();
+            var updateDto = CreateTestStudentDto();
+
+            // Act & Assert - should not throw
+            await service.UpdateAsync(999, updateDto);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Should_Preserve_Student_Number()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            var student = CreateTestStudent(1, "SV001", "Nguyễn Văn A");
+            await mockStudentRepo.AddAsync(student);
+
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            var updateDto = new StudentDto { FullName = "Nguyễn Văn B" };
+
+            // Act
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert
+            var updatedStudent = await mockStudentRepo.GetByIdAsync(1);
+            Assert.Equal("SV001", updatedStudent.StudentNumber);
+        }
+
+        #endregion
+
+        #region DeleteAsync Tests
+
+        [Fact]
+        public async Task DeleteAsync_Should_Remove_Student_When_Exists()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            var student = CreateTestStudent(1, "SV001", "Nguyễn Văn A");
+            await mockStudentRepo.AddAsync(student);
+
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            // Act
+            await service.DeleteAsync(1);
+
+            // Assert
+            var deletedStudent = await mockStudentRepo.GetByIdAsync(1);
+            Assert.Null(deletedStudent);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_Should_Not_Throw_When_Student_Not_Found()
+        {
+            // Arrange
+            var service = CreateStudentService();
+
+            // Act & Assert - should not throw
+            await service.DeleteAsync(999);
+        }
+
+        #endregion
+
+        #region CalculateGPAAsync Tests
+
+        [Fact]
+        public async Task CalculateGPAAsync_Should_Return_Correct_Average()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            await mockStudentRepo.AddAsync(CreateTestStudent(1, "SV001", "Student 1"));
+            await mockEnrollRepo.AddAsync(new EnrollmentEntity { StudentId = 1, Grade = 8.0 });
+            await mockEnrollRepo.AddAsync(new EnrollmentEntity { StudentId = 1, Grade = 9.0 });
+
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            // Act
+            var gpa = await service.CalculateGPAAsync(1);
+
+            // Assert
+            Assert.NotNull(gpa);
+            Assert.Equal(8.5, gpa.Value);
+        }
+
+        [Fact]
+        public async Task CalculateGPAAsync_Should_Return_Null_When_No_Grades()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            await mockStudentRepo.AddAsync(CreateTestStudent(1, "SV001", "Student 1"));
+
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            // Act
+            var gpa = await service.CalculateGPAAsync(1);
+
+            // Assert
+            Assert.Null(gpa);
+        }
+
+        [Fact]
+        public async Task CalculateGPAAsync_Should_Ignore_Null_Grades()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            await mockStudentRepo.AddAsync(CreateTestStudent(1, "SV001", "Student 1"));
+            await mockEnrollRepo.AddAsync(new EnrollmentEntity { StudentId = 1, Grade = 8.0 });
+            await mockEnrollRepo.AddAsync(new EnrollmentEntity { StudentId = 1, Grade = null }); // No grade
+            await mockEnrollRepo.AddAsync(new EnrollmentEntity { StudentId = 1, Grade = 9.0 });
+
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            // Act
+            var gpa = await service.CalculateGPAAsync(1);
+
+            // Assert
+            Assert.NotNull(gpa);
+            Assert.Equal(8.5, gpa.Value); // Only 8.0 and 9.0 are counted
+        }
+
+        [Fact]
+        public async Task CalculateGPAAsync_Should_Handle_Single_Grade()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            await mockStudentRepo.AddAsync(CreateTestStudent(1, "SV001", "Student 1"));
+            await mockEnrollRepo.AddAsync(new EnrollmentEntity { StudentId = 1, Grade = 8.5 });
+
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            // Act
+            var gpa = await service.CalculateGPAAsync(1);
+
+            // Assert
+            Assert.NotNull(gpa);
+            Assert.Equal(8.5, gpa.Value);
+        }
+
+        [Fact]
+        public async Task CalculateGPAAsync_Should_Return_Null_For_NonExistent_Student()
+        {
+            // Arrange
+            var service = CreateStudentService();
+
+            // Act
+            var gpa = await service.CalculateGPAAsync(999);
+
+            // Assert
+            Assert.Null(gpa);
+        }
+
+        #endregion
+
+        #region Integration Tests
+
+        [Fact]
+        public async Task Full_Workflow_Create_Update_GetAll()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            var newStudent = CreateTestStudentDto("SV001", "Nguyễn Văn A");
+
+            // Act - Create
+            var created = await service.CreateAsync(newStudent);
+            Assert.True(created.Id > 0);
+
+            // Act - Update
+            var updateDto = new StudentDto { FullName = "Nguyễn Văn B", Email = "updated@email.com" };
+            await service.UpdateAsync(created.Id, updateDto);
+
+            // Act - GetAll
+            var all = await service.GetAllAsync();
+
+            // Assert
+            Assert.Single(all);
+            var student = all.First();
+            Assert.Equal("Nguyễn Văn B", student.FullName);
+            Assert.Equal("updated@email.com", student.Email);
+        }
+
+        [Fact]
+        public async Task Full_Workflow_Create_With_Grades_GetAll()
+        {
+            // Arrange
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+            var service = CreateStudentService(mockStudentRepo, mockEnrollRepo);
+
+            var newStudent = CreateTestStudentDto("SV001", "Nguyễn Văn A");
+
+            // Act - Create student
+            var created = await service.CreateAsync(newStudent);
+
+            // Act - Add grades
+            await mockEnrollRepo.AddAsync(new EnrollmentEntity { StudentId = created.Id, Grade = 8.0 });
+            await mockEnrollRepo.AddAsync(new EnrollmentEntity { StudentId = created.Id, Grade = 9.0 });
+
+            // Act - GetAll with GPA
+            var all = await service.GetAllAsync();
+
+            // Assert
+            var student = all.First();
+            Assert.NotNull(student.GPA);
+            Assert.Equal(8.5, student.GPA.Value);
+        }
+
+        #endregion
+    }
+}

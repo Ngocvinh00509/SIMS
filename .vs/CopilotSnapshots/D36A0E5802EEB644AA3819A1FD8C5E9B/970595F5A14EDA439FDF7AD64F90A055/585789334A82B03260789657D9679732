@@ -1,0 +1,7 @@
+﻿StaffNumber,FullName,Email,Role,DateOfBirth,PhoneNumber,Address,Gender,Department,Degree,Specialization,JoinDate,IsActive,Id
+LEC001,Thầy Quang,thayquang@school.edu,Faculty,06/15/1970 00:00:00,0901111111,123 Lê Lợi - TPHCM,Male,Information Technology,Master,Web Development,01/01/0001 00:00:00,True,1
+LEC002,Cô Hương,cohương@school.edu,Faculty,08/20/1975 00:00:00,0912222222,456 Nguyễn Huệ - TPHCM,Female,Business,MBA,Marketing Management,01/01/0001 00:00:00,True,2
+LEC003,Thầy Tùng,thaytung@school.edu,Faculty,04/10/1972 00:00:00,0923333333,789 Trần Hưng Đạo - TPHCM,Male,Graphic Design,Bachelor,UI/UX Design,01/01/0001 00:00:00,True,3
+LEC004,Cô Linh,colinh@school.edu,Faculty,09/25/1978 00:00:00,0934444444,321 Lý Thái Tổ - TPHCM,Female,Information Technology,Master,Database Design,01/01/0001 00:00:00,True,4
+LEC005,Thầy Dũng,thaydung@school.edu,Faculty,03/05/1969 00:00:00,0945555555,654 Phan Xích Long - TPHCM,Male,Business,MBA,Business Strategy,01/01/0001 00:00:00,True,5
+LEC002,Nguyen Van Vu,vu@123,Faculty,,123456789,,,Information Technology,Professor,Android App Development,01/01/0001 00:00:00,True,2

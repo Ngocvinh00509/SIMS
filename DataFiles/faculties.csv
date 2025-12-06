@@ -1,0 +1,4 @@
+StaffNumber,FullName,Email,Role,DateOfBirth,PhoneNumber,Address,Gender,Department,Degree,Specialization,JoinDate,IsActive,Id
+LEC001,Nguyen Van Quang,thayquang@school.edu,Faculty,,0901111111,123 L� L?i - TPHCM,,Information Technology,Master,Web Development,01/01/0001 00:00:00,True,1
+LEC002,Nguyen Van Vu,vu@123,Faculty,,123456789,,,Information Technology,Professor,Android App Development,01/01/0001 00:00:00,True,2
+LEC006,Thai Thi Thanh Thao,minhtrang.18809@gmail.com,Faculty,,0326166145,fgdvsdrfg,,Design,Master,,01/01/0001 00:00:00,True,6

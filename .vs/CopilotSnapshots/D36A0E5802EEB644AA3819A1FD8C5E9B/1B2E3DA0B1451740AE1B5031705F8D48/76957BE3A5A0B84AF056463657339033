@@ -1,0 +1,1096 @@
+﻿using SIMS.Core.Entities;
+using SIMS.Core.Interfaces;
+using SIMS.Services.DTOs;
+using SIMS.Services.Interfaces;
+using SIMS.Services.Services;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace SIMS.Tests
+{
+    /// <summary>
+    /// Mock Class Repository for testing
+    /// </summary>
+    public class ClassTestRepository : IRepository<Class>
+    {
+        private readonly List<Class> _classes = new List<Class>();
+        private int _nextId = 1;
+
+        public Task AddAsync(Class entity)
+        {
+            if (entity.Id == 0)
+                entity.Id = _nextId++;
+
+            _classes.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<Class>> GetAllAsync() => Task.FromResult((IEnumerable<Class>)_classes);
+
+        public Task<Class?> GetByIdAsync(int id) => Task.FromResult(_classes.FirstOrDefault(c => c.Id == id));
+
+        public void Remove(Class entity) => _classes.Remove(entity);
+
+        public void Update(Class entity) 
+        { 
+            var existing = _classes.FirstOrDefault(c => c.Id == entity.Id);
+            if (existing != null)
+            {
+                var index = _classes.IndexOf(existing);
+                _classes[index] = entity;
+            }
+        }
+
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Mock Course Repository for testing
+    /// </summary>
+    public class CourseClassTestRepository : IRepository<Course>
+    {
+        private readonly List<Course> _courses = new List<Course>();
+        private int _nextId = 1;
+
+        public Task AddAsync(Course entity)
+        {
+            if (entity.Id == 0)
+                entity.Id = _nextId++;
+
+            _courses.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<Course>> GetAllAsync() => Task.FromResult((IEnumerable<Course>)_courses);
+
+        public Task<Course?> GetByIdAsync(int id) => Task.FromResult(_courses.FirstOrDefault(c => c.Id == id));
+
+        public void Remove(Course entity) => _courses.Remove(entity);
+
+        public void Update(Course entity) { }
+
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Mock Faculty Repository for testing
+    /// </summary>
+    public class FacultyClassTestRepository : IRepository<Faculty>
+    {
+        private readonly List<Faculty> _faculties = new List<Faculty>();
+        private int _nextId = 1;
+
+        public Task AddAsync(Faculty entity)
+        {
+            if (entity.Id == 0)
+                entity.Id = _nextId++;
+
+            _faculties.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<Faculty>> GetAllAsync() => Task.FromResult((IEnumerable<Faculty>)_faculties);
+
+        public Task<Faculty?> GetByIdAsync(int id) => Task.FromResult(_faculties.FirstOrDefault(f => f.Id == id));
+
+        public void Remove(Faculty entity) => _faculties.Remove(entity);
+
+        public void Update(Faculty entity) { }
+
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Mock Enrollment Repository for testing
+    /// </summary>
+    public class EnrollmentClassTestRepository : IRepository<Enrollment>
+    {
+        private readonly List<Enrollment> _enrollments = new List<Enrollment>();
+        private int _nextId = 1;
+
+        public Task AddAsync(Enrollment entity)
+        {
+            if (entity.Id == 0)
+                entity.Id = _nextId++;
+
+            _enrollments.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<Enrollment>> GetAllAsync() => Task.FromResult((IEnumerable<Enrollment>)_enrollments);
+
+        public Task<Enrollment?> GetByIdAsync(int id) => Task.FromResult(_enrollments.FirstOrDefault(e => e.Id == id));
+
+        public void Remove(Enrollment entity) => _enrollments.Remove(entity);
+
+        public void Update(Enrollment entity) { }
+
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Comprehensive Unit Tests for ClassService class
+    /// </summary>
+    public class ClassServiceTests
+    {
+        #region Setup Helper Methods
+
+        private IClassService CreateClassService(
+            ClassTestRepository? classRepo = null,
+            CourseClassTestRepository? courseRepo = null,
+            FacultyClassTestRepository? facultyRepo = null,
+            EnrollmentClassTestRepository? enrollmentRepo = null)
+        {
+            classRepo ??= new ClassTestRepository();
+            courseRepo ??= new CourseClassTestRepository();
+            facultyRepo ??= new FacultyClassTestRepository();
+            enrollmentRepo ??= new EnrollmentClassTestRepository();
+
+            return new ClassService(classRepo, courseRepo, facultyRepo, enrollmentRepo);
+        }
+
+        private Class CreateTestClass(
+            int id = 1,
+            string classCode = "SE1801",
+            string className = "Introduction to Programming",
+            int courseId = 1,
+            int? facultyId = 1,
+            int maxStudents = 30,
+            int currentStudents = 0,
+            string semester = "Fall",
+            int year = 2025,
+            string dayOfWeek = "Monday",
+            int timeSlot = 1,
+            string room = "A101",
+            DateTime? classDate = null,
+            bool isActive = true)
+        {
+            return new Class
+            {
+                Id = id,
+                ClassCode = classCode,
+                ClassName = className,
+                CourseId = courseId,
+                FacultyId = facultyId,
+                MaxStudents = maxStudents,
+                CurrentStudents = currentStudents,
+                Semester = semester,
+                Year = year,
+                Notes = "Test class",
+                IsActive = isActive,
+                DayOfWeek = dayOfWeek,
+                TimeSlot = timeSlot,
+                Room = room,
+                ClassDate = classDate ?? new DateTime(2025, 12, 01)
+            };
+        }
+
+        private ClassDto CreateTestClassDto(
+            string classCode = "SE1801",
+            string className = "Introduction to Programming",
+            int courseId = 1,
+            int? facultyId = 1,
+            int maxStudents = 30,
+            string semester = "Fall",
+            int year = 2025,
+            string dayOfWeek = "Monday",
+            int timeSlot = 1,
+            string room = "A101",
+            DateTime? classDate = null,
+            bool isActive = true)
+        {
+            return new ClassDto
+            {
+                ClassCode = classCode,
+                ClassName = className,
+                CourseId = courseId,
+                FacultyId = facultyId,
+                MaxStudents = maxStudents,
+                Semester = semester,
+                Year = year,
+                Notes = "Test class",
+                IsActive = isActive,
+                DayOfWeek = dayOfWeek,
+                TimeSlot = timeSlot,
+                Room = room,
+                ClassDate = classDate ?? new DateTime(2025, 12, 01)
+            };
+        }
+
+        private Course CreateTestCourse(int id = 1, string courseName = "Programming 101", int? facultyId = null)
+        {
+            return new Course
+            {
+                Id = id,
+                CourseCode = "PRG101",
+                CourseName = courseName,
+                Credits = 3,
+                Category = "Information Technology",
+                FacultyId = facultyId,
+                IsActive = true
+            };
+        }
+
+        private Faculty CreateTestFaculty(int id = 1, string fullName = "Th?y Quang")
+        {
+            return new Faculty
+            {
+                Id = id,
+                StaffNumber = "LEC001",
+                FullName = fullName,
+                Email = $"{fullName}@school.edu",
+                Role = "Faculty",
+                Department = "Information Technology",
+                IsActive = true
+            };
+        }
+
+        private Enrollment CreateTestEnrollment(int classId = 1, int studentId = 1, string status = "Active")
+        {
+            return new Enrollment
+            {
+                ClassId = classId,
+                StudentId = studentId,
+                Status = status,
+                EnrollmentDate = DateTime.Now
+            };
+        }
+
+        #endregion
+
+        #region GetAllAsync Tests
+
+        [Fact]
+        public async Task GetAllAsync_Should_Return_All_Classes()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var courseRepo = new CourseClassTestRepository();
+            var facultyRepo = new FacultyClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+
+            await classRepo.AddAsync(CreateTestClass(1, "SE1801"));
+            await classRepo.AddAsync(CreateTestClass(2, "SE1802"));
+            await classRepo.AddAsync(CreateTestClass(3, "MOB101"));
+
+            var service = CreateClassService(classRepo, courseRepo, facultyRepo, enrollmentRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal(3, result.Count());
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Return_Empty_List_When_No_Classes()
+        {
+            // Arrange
+            var service = CreateClassService();
+
+            // Act
+            var result = await service.GetAllAsync();
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Empty(result);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Map_All_Class_Properties()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var courseRepo = new CourseClassTestRepository();
+            var facultyRepo = new FacultyClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+
+            var classEntity = CreateTestClass(1, "SE1801", courseId: 1, facultyId: 1);
+            await classRepo.AddAsync(classEntity);
+
+            var service = CreateClassService(classRepo, courseRepo, facultyRepo, enrollmentRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+            var classDto = result.First();
+
+            // Assert
+            Assert.Equal("SE1801", classDto.ClassCode);
+            Assert.Equal("Introduction to Programming", classDto.ClassName);
+            Assert.Equal(30, classDto.MaxStudents);
+            Assert.Equal(0, classDto.CurrentStudents);
+            Assert.Equal("Fall", classDto.Semester);
+            Assert.Equal(2025, classDto.Year);
+            Assert.Equal("Monday", classDto.DayOfWeek);
+            Assert.Equal("A101", classDto.Room);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Join_With_Course_Information()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var courseRepo = new CourseClassTestRepository();
+            var facultyRepo = new FacultyClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+
+            var course = CreateTestCourse(1, "Programming 101");
+            await courseRepo.AddAsync(course);
+
+            var classEntity = CreateTestClass(1, courseId: 1);
+            await classRepo.AddAsync(classEntity);
+
+            var service = CreateClassService(classRepo, courseRepo, facultyRepo, enrollmentRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+            var classDto = result.First();
+
+            // Assert
+            Assert.Equal("Programming 101", classDto.CourseName);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Join_With_Faculty_Information()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var courseRepo = new CourseClassTestRepository();
+            var facultyRepo = new FacultyClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+
+            var faculty = CreateTestFaculty(1, "Th?y Quang");
+            await facultyRepo.AddAsync(faculty);
+
+            var classEntity = CreateTestClass(1, facultyId: 1);
+            await classRepo.AddAsync(classEntity);
+
+            var service = CreateClassService(classRepo, courseRepo, facultyRepo, enrollmentRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+            var classDto = result.First();
+
+            // Assert
+            Assert.Equal("Th?y Quang", classDto.LecturerName);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Return_TBA_When_Faculty_Not_Found()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var courseRepo = new CourseClassTestRepository();
+            var facultyRepo = new FacultyClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+
+            var classEntity = CreateTestClass(1, facultyId: 999); // Non-existent faculty
+            await classRepo.AddAsync(classEntity);
+
+            var service = CreateClassService(classRepo, courseRepo, facultyRepo, enrollmentRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+            var classDto = result.First();
+
+            // Assert
+            Assert.Equal("TBA", classDto.LecturerName);
+        }
+
+        #endregion
+
+        #region GetByIdAsync Tests
+
+        [Fact]
+        public async Task GetByIdAsync_Should_Return_Class_When_Exists()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var courseRepo = new CourseClassTestRepository();
+            var facultyRepo = new FacultyClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+
+            var classEntity = CreateTestClass(1, "SE1801");
+            await classRepo.AddAsync(classEntity);
+
+            var service = CreateClassService(classRepo, courseRepo, facultyRepo, enrollmentRepo);
+
+            // Act
+            var result = await service.GetByIdAsync(1);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal("SE1801", result.ClassCode);
+        }
+
+        [Fact]
+        public async Task GetByIdAsync_Should_Return_Null_When_Class_Not_Found()
+        {
+            // Arrange
+            var service = CreateClassService();
+
+            // Act
+            var result = await service.GetByIdAsync(999);
+
+            // Assert
+            Assert.Null(result);
+        }
+
+        [Fact]
+        public async Task GetByIdAsync_Should_Include_All_Class_Details()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var courseRepo = new CourseClassTestRepository();
+            var facultyRepo = new FacultyClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+
+            var classEntity = CreateTestClass(
+                1,
+                "MOB104",
+                "Mobile Development",
+                courseId: 1,
+                facultyId: 1,
+                maxStudents: 25,
+                semester: "Spring",
+                year: 2025,
+                dayOfWeek: "Wednesday",
+                timeSlot: 2,
+                room: "A102");
+            await classRepo.AddAsync(classEntity);
+
+            var service = CreateClassService(classRepo, courseRepo, facultyRepo, enrollmentRepo);
+
+            // Act
+            var result = await service.GetByIdAsync(1);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.Equal("MOB104", result.ClassCode);
+            Assert.Equal("Mobile Development", result.ClassName);
+            Assert.Equal(25, result.MaxStudents);
+            Assert.Equal("Spring", result.Semester);
+            Assert.Equal("Wednesday", result.DayOfWeek);
+            Assert.Equal(2, result.TimeSlot);
+            Assert.Equal("A102", result.Room);
+        }
+
+        #endregion
+
+        #region CreateAsync Tests
+
+        [Fact]
+        public async Task CreateAsync_Should_Create_New_Class_With_Valid_DTO()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+            var classDto = CreateTestClassDto("SE1801", "Programming 101");
+
+            // Act
+            await service.CreateAsync(classDto);
+
+            // Assert
+            var allClasses = await classRepo.GetAllAsync();
+            Assert.Single(allClasses);
+            var created = allClasses.First();
+            Assert.Equal("SE1801", created.ClassCode);
+        }
+
+        [Fact]
+        public async Task CreateAsync_Should_Persist_All_Class_Details()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+            var classDto = CreateTestClassDto(
+                "MOB104",
+                "Mobile Development",
+                courseId: 1,
+                facultyId: 1,
+                maxStudents: 25,
+                semester: "Spring",
+                year: 2025,
+                dayOfWeek: "Wednesday",
+                timeSlot: 2,
+                room: "A102");
+
+            // Act
+            await service.CreateAsync(classDto);
+
+            // Assert
+            var allClasses = await classRepo.GetAllAsync();
+            var created = allClasses.First();
+            Assert.Equal("MOB104", created.ClassCode);
+            Assert.Equal("Mobile Development", created.ClassName);
+            Assert.Equal(1, created.CourseId);
+            Assert.Equal(25, created.MaxStudents);
+            Assert.Equal(0, created.CurrentStudents); // Should start at 0
+            Assert.Equal("Spring", created.Semester);
+            Assert.Equal(2025, created.Year);
+            Assert.Equal("Wednesday", created.DayOfWeek);
+            Assert.Equal(2, created.TimeSlot);
+            Assert.Equal("A102", created.Room);
+        }
+
+        [Fact]
+        public async Task CreateAsync_Should_Create_Multiple_Classes()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+
+            // Act
+            await service.CreateAsync(CreateTestClassDto("SE1801", "Programming 1"));
+            await service.CreateAsync(CreateTestClassDto("SE1802", "Programming 2"));
+            await service.CreateAsync(CreateTestClassDto("MOB101", "Mobile Dev"));
+
+            // Assert
+            var classes = await classRepo.GetAllAsync();
+            Assert.Equal(3, classes.Count());
+        }
+
+        [Fact]
+        public async Task CreateAsync_Should_Initialize_CurrentStudents_To_Zero()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+            var classDto = CreateTestClassDto(maxStudents: 30);
+
+            // Act
+            await service.CreateAsync(classDto);
+
+            // Assert
+            var classes = await classRepo.GetAllAsync();
+            var created = classes.First();
+            Assert.Equal(0, created.CurrentStudents);
+        }
+
+        [Fact]
+        public async Task CreateAsync_Should_Preserve_ClassDate()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+            var classDate = new DateTime(2025, 12, 15);
+            var classDto = CreateTestClassDto(classDate: classDate);
+
+            // Act
+            await service.CreateAsync(classDto);
+
+            // Assert
+            var classes = await classRepo.GetAllAsync();
+            var created = classes.First();
+            Assert.Equal(classDate, created.ClassDate);
+        }
+
+        #endregion
+
+        #region UpdateAsync Tests
+
+        [Fact]
+        public async Task UpdateAsync_Should_Update_Class_When_Exists()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+
+            var classEntity = CreateTestClass(1, "SE1801");
+            await classRepo.AddAsync(classEntity);
+
+            var updateDto = CreateTestClassDto("SE1801_UPDATED", "Programming 101 Updated");
+
+            // Act
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert
+            var updated = await classRepo.GetByIdAsync(1);
+            Assert.Equal("SE1801_UPDATED", updated.ClassCode);
+            Assert.Equal("Programming 101 Updated", updated.ClassName);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Should_Not_Throw_When_Class_Not_Found()
+        {
+            // Arrange
+            var service = CreateClassService();
+            var updateDto = CreateTestClassDto();
+
+            // Act & Assert - should not throw
+            await service.UpdateAsync(999, updateDto);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Should_Update_All_Editable_Fields()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+
+            var classEntity = CreateTestClass(1, "SE1801", courseId: 1, facultyId: 1);
+            await classRepo.AddAsync(classEntity);
+
+            var updateDto = new ClassDto
+            {
+                ClassCode = "SE1801_NEW",
+                ClassName = "Programming 1 Advanced",
+                CourseId = 2,
+                FacultyId = 2,
+                MaxStudents = 35,
+                Semester = "Spring",
+                Year = 2026,
+                Notes = "Updated notes",
+                IsActive = false,
+                DayOfWeek = "Friday",
+                TimeSlot = 3,
+                Room = "B201",
+                ClassDate = new DateTime(2026, 01, 15)
+            };
+
+            // Act
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert
+            var updated = await classRepo.GetByIdAsync(1);
+            Assert.Equal("SE1801_NEW", updated.ClassCode);
+            Assert.Equal("Programming 1 Advanced", updated.ClassName);
+            Assert.Equal(2, updated.CourseId);
+            Assert.Equal(2, updated.FacultyId);
+            Assert.Equal(35, updated.MaxStudents);
+            Assert.Equal("Spring", updated.Semester);
+            Assert.Equal(2026, updated.Year);
+            Assert.Equal("Friday", updated.DayOfWeek);
+            Assert.Equal(3, updated.TimeSlot);
+            Assert.Equal("B201", updated.Room);
+            Assert.False(updated.IsActive);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Should_Preserve_ID()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+
+            var classEntity = CreateTestClass(1, "SE1801");
+            await classRepo.AddAsync(classEntity);
+
+            var updateDto = CreateTestClassDto(classCode: "SE1801_UPDATED");
+
+            // Act
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert
+            var updated = await classRepo.GetByIdAsync(1);
+            Assert.Equal(1, updated.Id);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Should_Update_ClassDate()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+
+            var originalDate = new DateTime(2025, 12, 01);
+            var newDate = new DateTime(2025, 12, 15);
+
+            var classEntity = CreateTestClass(1, "SE1801", classDate: originalDate);
+            await classRepo.AddAsync(classEntity);
+
+            var updateDto = CreateTestClassDto(classDate: newDate);
+
+            // Act
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert
+            var updated = await classRepo.GetByIdAsync(1);
+            Assert.Equal(newDate, updated.ClassDate);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_Should_Not_Modify_CurrentStudents()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+
+            var classEntity = CreateTestClass(1, "SE1801", currentStudents: 5);
+            await classRepo.AddAsync(classEntity);
+
+            var updateDto = CreateTestClassDto();
+
+            // Act
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert - CurrentStudents should remain 5 (not modified by update)
+            var updated = await classRepo.GetByIdAsync(1);
+            Assert.Equal(5, updated.CurrentStudents); // Should remain unchanged
+        }
+
+        #endregion
+
+        #region DeleteAsync Tests
+
+        [Fact]
+        public async Task DeleteAsync_Should_Remove_Class_When_Exists()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+
+            var classEntity = CreateTestClass(1, "SE1801");
+            await classRepo.AddAsync(classEntity);
+
+            // Act
+            await service.DeleteAsync(1);
+
+            // Assert
+            var deleted = await classRepo.GetByIdAsync(1);
+            Assert.Null(deleted);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_Should_Not_Throw_When_Class_Not_Found()
+        {
+            // Arrange
+            var service = CreateClassService();
+
+            // Act & Assert - should not throw
+            await service.DeleteAsync(999);
+        }
+
+        [Fact]
+        public async Task DeleteAsync_Should_Remove_Correct_Class()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+
+            await classRepo.AddAsync(CreateTestClass(1, "SE1801"));
+            await classRepo.AddAsync(CreateTestClass(2, "SE1802"));
+            await classRepo.AddAsync(CreateTestClass(3, "MOB101"));
+
+            // Act
+            await service.DeleteAsync(2);
+
+            // Assert
+            var remaining = await classRepo.GetAllAsync();
+            Assert.Equal(2, remaining.Count());
+            Assert.Null(await classRepo.GetByIdAsync(2));
+            Assert.NotNull(await classRepo.GetByIdAsync(1));
+            Assert.NotNull(await classRepo.GetByIdAsync(3));
+        }
+
+        #endregion
+
+        #region UpdateStudentCountAsync Tests
+
+        [Fact]
+        public async Task UpdateStudentCountAsync_Should_Count_Active_Enrollments()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+            var service = CreateClassService(classRepo, enrollmentRepo: enrollmentRepo);
+
+            var classEntity = CreateTestClass(1, "SE1801", currentStudents: 0);
+            await classRepo.AddAsync(classEntity);
+
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: 1, studentId: 1, status: "Active"));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: 1, studentId: 2, status: "Active"));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: 1, studentId: 3, status: "Active"));
+
+            // Act
+            await service.UpdateStudentCountAsync(1);
+
+            // Assert
+            var updated = await classRepo.GetByIdAsync(1);
+            Assert.Equal(3, updated.CurrentStudents);
+        }
+
+        [Fact]
+        public async Task UpdateStudentCountAsync_Should_Only_Count_Active_Status()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+            var service = CreateClassService(classRepo, enrollmentRepo: enrollmentRepo);
+
+            var classEntity = CreateTestClass(1, "SE1801", currentStudents: 0);
+            await classRepo.AddAsync(classEntity);
+
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: 1, studentId: 1, status: "Active"));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: 1, studentId: 2, status: "Active"));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: 1, studentId: 3, status: "Dropped"));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: 1, studentId: 4, status: "Completed"));
+
+            // Act
+            await service.UpdateStudentCountAsync(1);
+
+            // Assert
+            var updated = await classRepo.GetByIdAsync(1);
+            Assert.Equal(2, updated.CurrentStudents); // Only Active enrollments
+        }
+
+        [Fact]
+        public async Task UpdateStudentCountAsync_Should_Handle_No_Enrollments()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+            var service = CreateClassService(classRepo, enrollmentRepo: enrollmentRepo);
+
+            var classEntity = CreateTestClass(1, "SE1801", currentStudents: 5);
+            await classRepo.AddAsync(classEntity);
+
+            // Act - No enrollments added
+            await service.UpdateStudentCountAsync(1);
+
+            // Assert
+            var updated = await classRepo.GetByIdAsync(1);
+            Assert.Equal(0, updated.CurrentStudents);
+        }
+
+        [Fact]
+        public async Task UpdateStudentCountAsync_Should_Not_Throw_When_Class_Not_Found()
+        {
+            // Arrange
+            var service = CreateClassService();
+
+            // Act & Assert - should not throw
+            await service.UpdateStudentCountAsync(999);
+        }
+
+        [Fact]
+        public async Task UpdateStudentCountAsync_Should_Only_Count_For_Specific_Class()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+            var service = CreateClassService(classRepo, enrollmentRepo: enrollmentRepo);
+
+            var class1 = CreateTestClass(1, "SE1801");
+            var class2 = CreateTestClass(2, "SE1802");
+            await classRepo.AddAsync(class1);
+            await classRepo.AddAsync(class2);
+
+            // Add enrollments to both classes
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: 1, studentId: 1, status: "Active"));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: 1, studentId: 2, status: "Active"));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: 2, studentId: 3, status: "Active"));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: 2, studentId: 4, status: "Active"));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: 2, studentId: 5, status: "Active"));
+
+            // Act - Only update count for class 1
+            await service.UpdateStudentCountAsync(1);
+
+            // Assert
+            var updatedClass1 = await classRepo.GetByIdAsync(1);
+            Assert.Equal(2, updatedClass1.CurrentStudents); // Class 1 should have 2 active students
+            
+            var updatedClass2 = await classRepo.GetByIdAsync(2);
+            Assert.Equal(0, updatedClass2.CurrentStudents); // Class 2 should not be updated, remains 0
+        }
+
+        #endregion
+
+        #region Integration Tests
+
+        [Fact]
+        public async Task Full_Workflow_Create_Retrieve_Update()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var courseRepo = new CourseClassTestRepository();
+            var facultyRepo = new FacultyClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+
+            var course = CreateTestCourse(1, "Programming 101");
+            await courseRepo.AddAsync(course);
+
+            var service = CreateClassService(classRepo, courseRepo, facultyRepo, enrollmentRepo);
+            var classDto = CreateTestClassDto("SE1801", "Programming 1", courseId: 1);
+
+            // Act - Create
+            await service.CreateAsync(classDto);
+            var created = await classRepo.GetAllAsync();
+            Assert.Single(created);
+
+            // Act - Retrieve
+            var retrieved = await service.GetByIdAsync(1);
+            Assert.NotNull(retrieved);
+            Assert.Equal("SE1801", retrieved.ClassCode);
+
+            // Act - Update
+            var updateDto = CreateTestClassDto("SE1801_UPDATED", "Programming 1 Updated");
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert - Verify Update
+            var updated = await service.GetByIdAsync(1);
+            Assert.Equal("SE1801_UPDATED", updated.ClassCode);
+        }
+
+        [Fact]
+        public async Task Full_Workflow_Create_Enroll_Update_Count()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+            var service = CreateClassService(classRepo, enrollmentRepo: enrollmentRepo);
+
+            // Act - Create class
+            var classDto = CreateTestClassDto("SE1801", maxStudents: 30);
+            await service.CreateAsync(classDto);
+
+            // Act - Add enrollments
+            var classEntity = (await classRepo.GetAllAsync()).First();
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: classEntity.Id, studentId: 1));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: classEntity.Id, studentId: 2));
+            await enrollmentRepo.AddAsync(CreateTestEnrollment(classId: classEntity.Id, studentId: 3));
+
+            // Act - Update count
+            await service.UpdateStudentCountAsync(classEntity.Id);
+
+            // Assert
+            var updated = await service.GetByIdAsync(classEntity.Id);
+            Assert.Equal(3, updated.CurrentStudents);
+        }
+
+        [Fact]
+        public async Task Full_Workflow_GetAll_With_Mixed_Data()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var courseRepo = new CourseClassTestRepository();
+            var facultyRepo = new FacultyClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+
+            var faculty1 = CreateTestFaculty(1, "Th?y Quang");
+            var faculty2 = CreateTestFaculty(2, "Cô Linh");
+            await facultyRepo.AddAsync(faculty1);
+            await facultyRepo.AddAsync(faculty2);
+
+            var course1 = CreateTestCourse(1, "Programming 101");
+            var course2 = CreateTestCourse(2, "Mobile Dev");
+            await courseRepo.AddAsync(course1);
+            await courseRepo.AddAsync(course2);
+
+            await classRepo.AddAsync(CreateTestClass(1, "SE1801", courseId: 1, facultyId: 1));
+            await classRepo.AddAsync(CreateTestClass(2, "SE1802", courseId: 1, facultyId: 2));
+            await classRepo.AddAsync(CreateTestClass(3, "MOB101", courseId: 2, facultyId: null));
+
+            var service = CreateClassService(classRepo, courseRepo, facultyRepo, enrollmentRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+
+            // Assert
+            Assert.Equal(3, result.Count());
+            Assert.Contains(result, c => c.LecturerName == "Th?y Quang");
+            Assert.Contains(result, c => c.LecturerName == "Cô Linh");
+            Assert.Contains(result, c => c.LecturerName == "TBA");
+        }
+
+        #endregion
+
+        #region Edge Case Tests
+
+        [Fact]
+        public async Task CreateAsync_With_MaxStudents_Equal_Zero()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+            var classDto = CreateTestClassDto(maxStudents: 0);
+
+            // Act
+            await service.CreateAsync(classDto);
+
+            // Assert
+            var classes = await classRepo.GetAllAsync();
+            Assert.Equal(0, classes.First().MaxStudents);
+        }
+
+        [Fact]
+        public async Task CreateAsync_With_Large_MaxStudents()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+            var classDto = CreateTestClassDto(maxStudents: 500);
+
+            // Act
+            await service.CreateAsync(classDto);
+
+            // Assert
+            var classes = await classRepo.GetAllAsync();
+            Assert.Equal(500, classes.First().MaxStudents);
+        }
+
+        [Fact]
+        public async Task UpdateAsync_With_Empty_Strings()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var service = CreateClassService(classRepo);
+
+            var classEntity = CreateTestClass(1, "SE1801");
+            await classRepo.AddAsync(classEntity);
+
+            var updateDto = new ClassDto
+            {
+                ClassCode = "",
+                ClassName = "",
+                CourseId = 1,
+                MaxStudents = 30,
+                Semester = "Fall",
+                Year = 2025,
+                IsActive = true
+            };
+
+            // Act
+            await service.UpdateAsync(1, updateDto);
+
+            // Assert
+            var updated = await classRepo.GetByIdAsync(1);
+            Assert.Equal("", updated.ClassCode);
+            Assert.Equal("", updated.ClassName);
+        }
+
+        [Fact]
+        public async Task GetAllAsync_Should_Handle_Null_Faculty_In_Course()
+        {
+            // Arrange
+            var classRepo = new ClassTestRepository();
+            var courseRepo = new CourseClassTestRepository();
+            var facultyRepo = new FacultyClassTestRepository();
+            var enrollmentRepo = new EnrollmentClassTestRepository();
+
+            var course = CreateTestCourse(1, "Programming 101", facultyId: null);
+            await courseRepo.AddAsync(course);
+
+            var classEntity = CreateTestClass(1, courseId: 1, facultyId: null);
+            await classRepo.AddAsync(classEntity);
+
+            var service = CreateClassService(classRepo, courseRepo, facultyRepo, enrollmentRepo);
+
+            // Act
+            var result = await service.GetAllAsync();
+            var classDto = result.First();
+
+            // Assert
+            Assert.Equal("TBA", classDto.LecturerName);
+        }
+
+        #endregion
+    }
+}
+
+
+

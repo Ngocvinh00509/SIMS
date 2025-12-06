@@ -1,0 +1,188 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SIMS System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .login-card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            transition: transform 0.3s ease;
+        }
+
+            .login-card:hover {
+                transform: translateY(-5px);
+            }
+
+        .brand-logo {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #764ba2;
+        }
+
+            .brand-logo i {
+                font-size: 50px;
+                margin-bottom: 10px;
+            }
+
+            .brand-logo h3 {
+                font-weight: bold;
+                letter-spacing: 1px;
+            }
+
+        .btn-login {
+            background: linear-gradient(to right, #667eea, #764ba2);
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 12px;
+            border-radius: 10px;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+
+            .btn-login:hover {
+                opacity: 0.9;
+                transform: scale(1.02);
+            }
+
+        /* Eye Icon Styling */
+        .password-wrapper {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: #999;
+            z-index: 10;
+        }
+
+            .toggle-password:hover {
+                color: #667eea;
+            }
+
+        .form-floating label {
+            color: #999;
+        }
+
+        .form-control:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 0 0.25rem rgba(118, 75, 162, 0.25);
+        }
+
+        .link-register {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+            .link-register:hover {
+                text-decoration: underline;
+            }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="brand-logo">
+            <i class="fas fa-graduation-cap"></i>
+            <h3>SIMS LOGIN</h3>
+            <p class="text-muted">Student Information Management System</p>
+        </div>
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-floating mb-3">
+                <input type="text" class="form-control" id="username" placeholder="Username" required>
+                <label for="username"><i class="fas fa-id-card me-2"></i>Student ID (Username)</label>
+            </div>
+
+            <div class="form-floating mb-3 password-wrapper">
+                <input type="password" class="form-control" id="password" placeholder="Password" required>
+                <label for="password"><i class="fas fa-lock me-2"></i>Password</label>
+                <i class="fas fa-eye toggle-password" id="togglePassword" onclick="togglePasswordVisibility()"></i>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="rememberMe">
+                    <label class="form-check-label text-muted small" for="rememberMe">Remember me</label>
+                </div>
+                <a href="forgot-password.html" class="text-decoration-none small text-primary">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn btn-login">LOGIN NOW</button>
+        </form>
+        <div class="text-center mt-4 text-muted small">
+            Don't have an account? <a href="register.html" class="link-register">Sign Up Now</a>
+        </div>
+        <div class="text-center mt-2 text-muted small" style="font-size: 0.8rem;">
+            Assignment Project &copy; 2025
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('togglePassword');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const userInput = document.getElementById('username').value.trim();
+            const passInput = document.getElementById('password').value;
+
+            // 1. Admin Login
+            if (userInput === 'admin' && passInput === '123456') {
+                loginSuccess('admin', 'Admin');
+                return;
+            }
+
+            // 2. Student Login
+            const usersDB = JSON.parse(localStorage.getItem('usersDB')) || [];
+            const validUser = usersDB.find(u => u.username.toLowerCase() === userInput.toLowerCase() && u.password === passInput);
+
+            if (validUser) {
+                loginSuccess(validUser.username, validUser.role);
+            } else {
+                Swal.fire({ icon: 'error', title: 'Login Failed', text: 'Invalid Student ID or Password.', confirmButtonColor: '#764ba2' });
+            }
+        }
+
+        function loginSuccess(username, role) {
+            const currentUser = { username: username, role: role, token: 'valid-token-' + Date.now() };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            Swal.fire({ icon: 'success', title: 'Login Successful!', text: `Welcome back, ${username}! Redirecting...`, timer: 1500, showConfirmButton: false }).then(() => { window.location.href = '/'; });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+﻿Id,ClassCode,ClassName,CourseId,FacultyId,MaxStudents,CurrentStudents,Semester,Year,Notes,IsActive,DayOfWeek,TimeSlot,Room,ClassDate
+1,SE1801,Introduction to Programming,1,1,30,5,Fall,2025,Lớp cơ bản về lập trình C,True,Monday,1,A101,12/02/2025 00:00:00
+2,MOB104,Mobile App Development,2,1,25,3,Spring,2025,Phát triển ứng dụng di động với Flutter,True,Wednesday,2,A102,12/05/2025 00:00:00
+3,BIZ101,Business Management,3,2,40,8,Fall,2025,Quản lý kinh doanh căn bản,True,Tuesday,3,B201,12/02/2025 00:00:00
+4,BIZ102,Marketing Strategies,4,2,35,6,Spring,2025,Chiến lược tiếp thị hiện đại,True,Thursday,2,B202,12/04/2025 00:00:00
+5,GD101,Graphic Design Basics,5,3,20,4,Fall,2025,Thiết kế đồ họa cơ bản,True,Friday,1,C301,12/06/2025 00:00:00
+6,GD102,Web Design,6,3,22,3,Spring,2025,Thiết kế giao diện web,True,Monday,3,C302,12/01/2025 00:00:00
+7,SE1802,Advanced Programming,7,1,28,2,Spring,2025,Lập trình nâng cao với Python,True,Wednesday,1,A103,12/03/2025 00:00:00

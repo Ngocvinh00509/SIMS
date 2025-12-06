@@ -1,0 +1,7 @@
+﻿Id,StudentId,CourseId,ClassId,Grade,AttendanceScore,MidtermScore,FinalScore,TotalScore,LetterGrade,Semester,Year,EnrollmentDate,Status,AttendanceStatus,AttendanceHistory,TotalSessions,ClassDate
+2,2,1,1,,0,,,,N/A,Spring,2025,12/01/2025 20:28:00,Active,Attended,2025-12-04:Attended,10,
+3,3,1,1,,,,,,N/A,Spring,2025,12/01/2025 20:28:06,Active,Not Yet,,10,
+4,4,1,1,,,,,,N/A,Spring,2025,12/01/2025 20:28:11,Active,Not Yet,,10,
+6,6,2,2,,,,,,N/A,Spring,2025,12/01/2025 21:59:41,Active,Not Yet,,10,
+7,1,1,1,7.8,0,7,8,7.8,B,Spring,2025,12/01/2025 22:07:28,Completed,Attended,2025-12-01:Attended,10,
+8,5,2,2,,,,,,N/A,Spring,2025,12/03/2025 19:29:46,Active,Not Yet,,10,

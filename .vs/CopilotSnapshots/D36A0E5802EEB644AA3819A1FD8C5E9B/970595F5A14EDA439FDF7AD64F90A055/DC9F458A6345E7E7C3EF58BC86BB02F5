@@ -1,0 +1,11 @@
+﻿StudentNumber,Password,FullName,Email,Role,DateOfBirth,PhoneNumber,Address,Gender,Department,EnrollmentDate,ClassName,AdvisorName,IsActive,Id
+SV001,123456,Nguyễn Văn A,nguyenvana@email.com,Student,05/15/2004 00:00:00,0901234567,123 Nguyễn Huệ - TPHCM,Male,Information Technology,12/01/2025 20:23:02,SE1801,Thay Quang,True,1
+SV002,123456,Trần Thị B,tranthib@email.com,Student,06/20/2004 00:00:00,0912345678,456 Lê Lợi - TPHCM,Female,Information Technology,12/01/2025 20:23:02,SE1801,Thay Quang,True,2
+SV003,123456,Lê Văn C,levanc@email.com,Student,07/10/2004 00:00:00,0923456789,789 Trần Hưng Đạo - TPHCM,Male,Business,12/01/2025 20:23:02,BIZ101,Ms. Hương,True,3
+SV004,123456,Phạm Thị D,phamthid@email.com,Student,08/25/2004 00:00:00,0934567890,321 Cách Mạng Tháng 8 - TPHCM,Female,Business,12/01/2025 20:23:02,BIZ101,Ms. Hương,True,4
+SV005,123456,Hoàng Văn E,hoangvane@email.com,Student,09/30/2004 00:00:00,0945678901,654 Ngã Tư Bảy Hiền - TPHCM,Male,Graphic Design,12/01/2025 20:23:02,GD101,Mr. Tùng,True,5
+SV006,123456,Vũ Thị F,vuthif@email.com,Student,10/12/2004 00:00:00,0956789012,987 Đinh Bộ Lĩnh - TPHCM,Female,Information Technology,12/02/2025 08:45:30,MOB104,Thay Quang,True,6
+SV007,123456,Đặng Văn G,dangvang@email.com,Student,11/18/2004 00:00:00,0967890123,147 Lý Thái Tổ - TPHCM,Male,Business,12/02/2025 08:45:30,BIZ102,Ms. Hương,True,7
+SV008,123456,Bùi Thị H,buithih@email.com,Student,12/05/2004 00:00:00,0978901234,258 Tân Kỳ Tân Quý - TPHCM,Female,Graphic Design,12/02/2025 08:45:30,GD102,Mr. Tùng,True,8
+SV009,123456,Dương Văn I,duongvani@email.com,Student,01/14/2004 00:00:00,0989012345,369 Phan Xích Long - TPHCM,Male,Information Technology,12/03/2025 14:20:15,SE1802,Thay Quang,True,9
+SV010,123456,Giang Thị J,giangthij@email.com,Student,02/28/2004 00:00:00,0990123456,741 Suối Tiên - TPHCM,Female,Business,12/03/2025 14:20:15,BIZ102,Ms. Hương,True,10

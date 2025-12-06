@@ -1,0 +1,7 @@
+﻿StudentNumber,Password,FullName,Email,Role,DateOfBirth,PhoneNumber,Address,Gender,Department,EnrollmentDate,ClassName,AdvisorName,IsActive,Id
+BS007,123456,Nguyễn Văn Lực,luc@123gmail.com,Student,09/05/2005 00:00:00,123456789,Đồng Nai,Male,Information Technology,01/01/0001 00:00:00,SE1801,Thay Quang,True,1
+BS001,123456,Nguyen Van A,vana@example.com,Student,,,,Male,Information Technology,12/01/2025 20:23:02,SE1801,Thay Quang,True,2
+BS002,123456,Tran Thi B,thib@example.com,Student,,,,Female,Information Technology,01/01/0001 00:00:00,,,True,3
+BS003,123456,Le Van C,vanc@example.com,Student,,,,Male,Information Technology,12/01/2025 20:23:02,SE1801,Thay Quang,True,4
+BS004,123456,Hoang Thi D,thid@example.com,Student,,,,Male,Information Technology,12/01/2025 20:23:02,MOB104,Nguyen Van Vu,True,5
+BS00843,123456,Nguyễn Văn Lực,nguyenluc@123,Student,,,,Male,Information Technology,12/01/2025 20:23:02,MOB104,Nguyen Van Vu,True,6

@@ -1,0 +1,113 @@
+﻿using SIMS.Core.Entities;
+using SIMS.Core.Interfaces;
+using SIMS.Services.DTOs;
+using SIMS.Services.Interfaces;
+using SIMS.Services.Services;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using Xunit;
+
+// Sử dụng alias để tránh trùng tên
+using EnrollmentEntity = SIMS.Core.Entities.Enrollment;
+
+namespace SIMS.Tests
+{
+    // Mock Student Repository
+    public class MockStudentRepository : IStudentRepository
+    {
+        private readonly List<Student> _students = new List<Student>();
+
+        public Task AddAsync(Student entity)
+        {
+            entity.Id = _students.Count + 1;
+            _students.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<Student>> GetAllAsync() => Task.FromResult((IEnumerable<Student>)_students);
+
+        public Task<Student?> GetByIdAsync(int id) => Task.FromResult(_students.FirstOrDefault(s => s.Id == id));
+
+        public Task<Student?> GetByStudentNumberAsync(string studentNumber)
+            => Task.FromResult(_students.FirstOrDefault(s => s.StudentNumber == studentNumber));
+
+        public void Remove(Student entity) => _students.Remove(entity);
+        public void Update(Student entity) { }
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    // Mock Enrollment Repository (Sửa lại kiểu trả về cho khớp Interface)
+    public class MockEnrollmentRepository : IRepository<EnrollmentEntity>
+    {
+        private readonly List<EnrollmentEntity> _enrollments = new List<EnrollmentEntity>();
+
+        public Task AddAsync(EnrollmentEntity entity)
+        {
+            entity.Id = _enrollments.Count + 1;
+            _enrollments.Add(entity);
+            return Task.CompletedTask;
+        }
+
+        public Task<IEnumerable<EnrollmentEntity>> GetAllAsync()
+            => Task.FromResult((IEnumerable<EnrollmentEntity>)_enrollments);
+
+        // Sửa kiểu trả về thành Task<Enrollment?> để khớp với IRepository
+        public Task<EnrollmentEntity?> GetByIdAsync(int id)
+            => Task.FromResult(_enrollments.FirstOrDefault(e => e.Id == id));
+
+        public void Remove(EnrollmentEntity entity) => _enrollments.Remove(entity);
+        public void Update(EnrollmentEntity entity) { }
+        public Task SaveChangesAsync() => Task.CompletedTask;
+    }
+
+    // Test Class
+    public class StudentServiceTests
+    {
+        [Fact]
+        public async Task CreateStudent_Should_Add_New_Student()
+        {
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            // Chỉ truyền 2 tham số (StudentRepo, EnrollmentRepo)
+            var service = new StudentService(mockStudentRepo, mockEnrollRepo);
+
+            var newStudent = new StudentDto
+            {
+                StudentNumber = "TEST01",
+                FullName = "Unit Test Student",
+                Email = "test@sims.com"
+            };
+
+            var result = await service.CreateAsync(newStudent);
+
+            Assert.NotNull(result);
+            Assert.True(result.Id > 0);
+
+            var dbStudent = await mockStudentRepo.GetByStudentNumberAsync("TEST01");
+            Assert.NotNull(dbStudent);
+            Assert.Equal("Unit Test Student", dbStudent.FullName);
+        }
+
+        [Fact]
+        public async Task CalculateGPA_Should_Return_Correct_Average()
+        {
+            var mockStudentRepo = new MockStudentRepository();
+            var mockEnrollRepo = new MockEnrollmentRepository();
+
+            await mockStudentRepo.AddAsync(new Student { Id = 1, StudentNumber = "S1", FullName = "A" });
+
+            // Thêm điểm (Sử dụng alias EnrollmentEntity)
+            await mockEnrollRepo.AddAsync(new EnrollmentEntity { StudentId = 1, CourseId = 101, Grade = 8.0 });
+            await mockEnrollRepo.AddAsync(new EnrollmentEntity { StudentId = 1, CourseId = 102, Grade = 9.0 });
+
+            var service = new StudentService(mockStudentRepo, mockEnrollRepo);
+
+            var gpa = await service.CalculateGPAAsync(1);
+
+            Assert.NotNull(gpa);
+            Assert.Equal(8.5, gpa.Value);
+        }
+    }
+}

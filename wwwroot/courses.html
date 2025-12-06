@@ -1,0 +1,311 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Management - SIMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f7f6;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            padding: 1rem 0;
+        }
+
+        .navbar-brand {
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #667eea !important;
+        }
+
+        .nav-btn-group .btn {
+            border-radius: 20px;
+            font-weight: 600;
+            padding: 0.5rem 1.5rem;
+        }
+
+        .main-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            background: white;
+            overflow: hidden;
+        }
+
+        .table thead th {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            color: #495057;
+        }
+
+        .btn-circle {
+            width: 35px;
+            height: 35px;
+            padding: 6px 0;
+            border-radius: 50%;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .course-badge {
+            font-size: 0.9rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .course-link {
+            color: #333;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+            .course-link:hover {
+                color: #667eea;
+            }
+
+        /* Category Tabs */
+        .category-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            border: 1px solid #667eea;
+            color: #667eea;
+            background: white;
+            border-radius: 20px;
+            padding: 8px 20px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+            .cat-btn:hover, .cat-btn.active {
+                background: #667eea;
+                color: white;
+                box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+            }
+
+        .input-group-focus-within {
+            box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+            border-radius: 0.375rem;
+            transition: box-shadow .15s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-light mb-4">
+        <div class="container">
+            <a class="navbar-brand" href="index.html"><i class="fas fa-graduation-cap me-2"></i>SIMS MANAGER</a>
+            <div class="nav-btn-group d-flex me-auto ms-4" id="navLinks">
+                <a href="index.html" class="btn btn-primary shadow-sm me-2"><i class="fas fa-home me-1"></i> Home</a>
+                <a href="enrollments.html" class="btn btn-light text-muted" id="navEnrollmentsBtn">Enrollments</a>
+            </div>
+            <div class="d-flex align-items-center">
+                <div class="me-3 text-end d-none d-md-block">
+                    <div class="fw-bold text-dark" id="userDisplay">Loading...</div>
+                    <div class="small text-muted" id="roleDisplay">User</div>
+                </div>
+                <button class="btn btn-outline-danger rounded-circle" onclick="logout()" title="Logout"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="row mb-4 align-items-center">
+            <div class="col-md-6">
+                <h3 class="fw-bold text-dark mb-1"><i class="fas fa-book-open text-primary me-2"></i>Available Courses</h3>
+                <p class="text-muted mb-0">Browse curriculum and view details</p>
+            </div>
+            <div class="col-md-6 d-flex justify-content-end">
+                <div class="input-group me-3 input-group-focus-within" style="max-width: 300px;">
+                    <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0 shadow-none" id="searchCourseInput" placeholder="Search course..." onkeyup="searchCourse()">
+                </div>
+                <button class="btn btn-primary shadow-sm px-4" onclick="openCreateModal()" id="btnAddCourse">
+                    <i class="fas fa-plus me-2"></i> Add New Course
+                </button>
+            </div>
+        </div>
+
+        <div class="category-nav">
+            <button class="btn cat-btn active" onclick="filterCourses('All', this)">All Courses</button>
+            <button class="btn cat-btn" onclick="filterCourses('Information Technology', this)">Information Technology</button>
+            <button class="btn cat-btn" onclick="filterCourses('Business & Management', this)">Business & Management</button>
+            <button class="btn cat-btn" onclick="filterCourses('Graphic Design', this)">Graphic Design</button>
+            <button class="btn cat-btn" onclick="filterCourses('General & Soft Skills', this)">General & Soft Skills</button>
+        </div>
+
+        <div class="card main-card">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Code</th>
+                                <th>Course Name</th>
+                                <th>Category</th>
+                                <th class="text-center">Credits</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="courseModal" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><div class="modal-header bg-primary text-white"><h5 class="modal-title" id="modalTitle">Add New Course</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" id="courseId"><div class="mb-3"><label class="form-label">Category <span class="text-danger">*</span></label><select class="form-select" id="courseCategory"><option value="Information Technology">Information Technology</option><option value="Business & Management">Business & Management</option><option value="Graphic Design">Graphic Design</option><option value="General & Soft Skills">General & Soft Skills</option></select></div><div class="mb-3"><label class="form-label">Course Code <span class="text-danger">*</span></label><input type="text" class="form-control" id="courseCode" required placeholder="e.g. PRG101"></div><div class="mb-3"><label class="form-label">Course Name <span class="text-danger">*</span></label><input type="text" class="form-control" id="courseName" required placeholder="e.g. C# Programming"></div><div class="mb-3"><label class="form-label">Lecturer (Giảng viên)</label><select class="form-select" id="courseLecturer"><option value="">TBA</option></select></div><div class="mb-3"><label class="form-label">Credits <span class="text-danger">*</span></label><input type="number" class="form-control" id="credits" required min="1" max="10"></div><div class="mb-3"><label class="form-label">Description</label><textarea class="form-control" id="description" rows="3"></textarea></div></div><div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button><button class="btn btn-primary" onclick="saveCourse()">Save</button></div></div></div></div>
+
+    <div class="modal fade" id="detailModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header bg-light"><h5 class="modal-title fw-bold"><i class="fas fa-info-circle text-primary me-2"></i>Course Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body p-4"><div class="d-flex justify-content-between align-items-center mb-3"><h3 class="fw-bold text-primary mb-0" id="viewName">Course Name</h3><span class="badge bg-dark" id="viewCode">CODE</span></div><div class="mb-3"><i class="fas fa-chalkboard-teacher me-2 text-success"></i> <strong id="viewLecturer">TBA</strong></div><div class="mb-3"><span class="badge bg-primary" id="viewCategory">Category</span> <span class="badge bg-warning text-dark" id="viewCredits">0 Credits</span></div><hr><h6 class="fw-bold text-secondary text-uppercase small">Description</h6><p class="text-muted" id="viewDesc" style="white-space: pre-wrap;">No description available.</p></div><div class="modal-footer bg-light border-0"><button type="button" class="btn btn-secondary w-100" data-bs-dismiss="modal">Close</button></div></div></div></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        const API_URL = '/api';
+        let allCoursesList = [];
+        let currentUserRole = '';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            checkAuth();
+            loadCourses();
+        });
+
+        function checkAuth() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) { window.location.href = 'login.html'; return; }
+            currentUserRole = currentUser.role;
+            document.getElementById('userDisplay').innerText = currentUser.username;
+            document.getElementById('roleDisplay').innerText = currentUserRole;
+
+            if (currentUserRole !== 'Admin') {
+                document.getElementById('btnAddCourse').style.display = 'none';
+                document.getElementById('navEnrollmentsBtn').style.display = 'none';
+            }
+        }
+        function logout() { localStorage.removeItem('currentUser'); window.location.href = 'login.html'; }
+
+        async function loadCourses() {
+            try {
+                const res = await fetch(`${API_URL}/Courses`);
+                if (!res.ok) throw new Error("API Load Error");
+
+                allCoursesList = await res.json();
+                // Debug: In ra console để xem dữ liệu có về không
+                console.log("Courses Loaded:", allCoursesList);
+
+                renderTable(allCoursesList);
+            } catch (err) { console.error(err); }
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            if (!data || data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center py-5 text-muted"><h5>No courses found</h5></td></tr>';
+                return;
+            }
+
+            data.forEach(c => {
+                // FIX LỖI: Nếu Category bị null, gán mặc định là 'General' để hiển thị đẹp
+                let categoryDisplay = c.category ? c.category : '<span class="text-muted fst-italic">General</span>';
+
+                let actions = '';
+                if (currentUserRole === 'Admin') {
+                    actions = `<button class="btn btn-warning btn-circle btn-sm me-1" onclick="openEditModal(${c.id})"><i class="fas fa-pen"></i></button><button class="btn btn-danger btn-circle btn-sm" onclick="deleteCourse(${c.id})"><i class="fas fa-trash"></i></button>`;
+                } else {
+                    // Student Enroll Button (Màu Xanh)
+                    actions = `<button class="btn btn-primary btn-sm shadow-sm px-3" onclick="enrollCourse(${c.id})"><i class="fas fa-plus-circle me-1"></i> Enroll</button>`;
+                }
+
+                const row = `<tr>
+                            <td class="ps-4"><span class="badge bg-info text-dark course-badge">${c.courseCode}</span></td>
+                            <td><a href="#" class="course-link" onclick="openDetailModal(${c.id})">${c.courseName} <i class="fas fa-info-circle small ms-1 text-muted"></i></a></td>
+                            <td><small class="text-muted fw-bold">${categoryDisplay}</small></td>
+                            <td class="text-center"><span class="badge bg-light text-dark border">${c.credits} Cr</span></td>
+                            <td class="text-center">${actions}</td>
+                        </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function filterCourses(category, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            if (category === 'All') {
+                renderTable(allCoursesList);
+            } else {
+                // FIX LỖI: Lọc an toàn, tránh lỗi nếu c.category bị null
+                const filtered = allCoursesList.filter(c => c.category && c.category === category);
+                renderTable(filtered);
+            }
+        }
+
+        // ... (Giữ nguyên các hàm searchCourse, detailModal, enrollCourse, deleteCourse, saveCourse...) ...
+        // (Mình viết gọn lại để tiết kiệm không gian, nhưng logic y hệt như trước)
+
+        function searchCourse() { const key = document.getElementById('searchCourseInput').value.toLowerCase(); const filtered = allCoursesList.filter(c => c.courseName.toLowerCase().includes(key) || c.courseCode.toLowerCase().includes(key)); renderTable(filtered); }
+
+        const detailModal = new bootstrap.Modal(document.getElementById('detailModal'));
+        function openDetailModal(id) { const c = allCoursesList.find(x => x.id === id); if (!c) return; document.getElementById('viewName').innerText = c.courseName; document.getElementById('viewCode').innerText = c.courseCode; document.getElementById('viewCategory').innerText = c.category || 'General'; document.getElementById('viewCredits').innerText = c.credits + " Credits"; document.getElementById('viewDesc').innerText = c.description || "No description."; document.getElementById('viewLecturer').innerText = c.lecturerName || c.lecturer || 'TBA'; detailModal.show(); }
+
+        async function enrollCourse(courseId) { const currentUser = JSON.parse(localStorage.getItem('currentUser')); if (!currentUser || currentUser.role !== 'Student') return; try { const resStudent = await fetch(`${API_URL}/Students/by-number/${currentUser.username}`); if (!resStudent.ok) { Swal.fire('Error', 'Could not identify student profile.', 'error'); return; } const studentData = await resStudent.json(); const res = await fetch(`${API_URL}/Enrollments`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ studentId: studentData.id, courseId: courseId }) }); if (res.ok) Swal.fire({ icon: 'success', title: 'Enrolled!', text: 'You have successfully registered.', confirmButtonColor: '#198754' }); else Swal.fire('Notice', 'You might be already enrolled.', 'info'); } catch (err) { Swal.fire('Error', 'Network error occurred.', 'error'); } }
+
+        const modal = new bootstrap.Modal(document.getElementById('courseModal'));
+        async function openCreateModal() {
+            document.getElementById('modalTitle').innerText = 'Add New Course'; document.getElementById('courseId').value = ''; document.getElementById('courseCategory').value = 'Information Technology'; document.getElementById('courseCode').value = ''; document.getElementById('courseName').value = ''; document.getElementById('credits').value = ''; document.getElementById('description').value = '';
+            await loadLecturers(); // Load giảng viên vào dropdown
+            modal.show();
+        }
+        async function openEditModal(id) {
+            const c = allCoursesList.find(x => x.id === id); document.getElementById('modalTitle').innerText = 'Edit Course'; document.getElementById('courseId').value = c.id; document.getElementById('courseCategory').value = c.category || 'Information Technology'; document.getElementById('courseCode').value = c.courseCode; document.getElementById('courseName').value = c.courseName; document.getElementById('credits').value = c.credits; document.getElementById('description').value = c.description || '';
+            await loadLecturers();
+            document.getElementById('courseLecturer').value = c.facultyId || ''; // Bind ID giảng viên
+            modal.show();
+        }
+
+        // Hàm load giảng viên từ API Faculties (QUAN TRỌNG)
+        async function loadLecturers() {
+            try {
+                const res = await fetch(`${API_URL}/Faculties`);
+                const data = await res.json();
+                let html = '<option value="">-- Select Lecturer --</option>';
+                data.forEach(f => { html += `<option value="${f.id}">${f.fullName} (${f.staffNumber})</option>`; });
+                document.getElementById('courseLecturer').innerHTML = html;
+            } catch (e) { console.error(e); }
+        }
+
+        async function saveCourse() {
+            const id = document.getElementById('courseId').value;
+            const payload = {
+                id: id ? parseInt(id) : 0,
+                category: document.getElementById('courseCategory').value,
+                courseCode: document.getElementById('courseCode').value,
+                courseName: document.getElementById('courseName').value,
+                credits: parseInt(document.getElementById('credits').value),
+                description: document.getElementById('description').value,
+                // Lưu FacultyId (Lấy từ dropdown)
+                facultyId: document.getElementById('courseLecturer').value ? parseInt(document.getElementById('courseLecturer').value) : null
+            };
+            const method = id ? 'PUT' : 'POST'; const url = id ? `${API_URL}/Courses/${id}` : `${API_URL}/Courses`;
+            const res = await fetch(url, { method: method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            if (res.ok) { modal.hide(); Swal.fire('Success', 'Data saved successfully', 'success'); loadCourses(); } else { Swal.fire('Error', 'Failed to save data', 'error'); }
+        }
+        function deleteCourse(id) { Swal.fire({ title: 'Delete Course?', text: "Cannot revert this action!", icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33' }).then(async (result) => { if (result.isConfirmed) { const res = await fetch(`${API_URL}/Courses/${id}`, { method: 'DELETE' }); if (res.ok) { Swal.fire('Deleted', 'Course deleted', 'success'); loadCourses(); } } }); }
+    </script>
+</body>
+</html>
